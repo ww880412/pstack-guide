@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pstack · 让 Codex 接着上次的任务做</title>
+<meta name="description" content="ww880412 的独立 Codex 插件。按任务保存要求、验证结果和待办。下载开发版，查看安装步骤和版本记录。">
+<meta property="og:image" content="https://ww880412.github.io/pstack-guide/lighthouse.webp">
+<link rel="icon" href="stack.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="index.en.html">
+<style>:root{--blue:#1e55e8;--ink:#0b1936;--muted:#43516a;--border:#dce3ee;--pale:#eff5ff;--green:#087663;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:90px}
+body{margin:0;font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;padding:0}
+a,button{touch-action:manipulation}
+:focus-visible{outline:3px solid #8cb3ff;outline-offset:3px}
+.wrap{width:min(1160px,88%);margin:auto}
+header{position:sticky;top:0;background:white;border-bottom:1px solid var(--border);z-index:3}
+.bar,.brand,nav,.actions,.heading,footer>.wrap,.finder,.snippet,.button{display:flex;align-items:center}
+.bar,.heading,footer>.wrap{justify-content:space-between}
+.bar{height:76px;gap:20px}
+.brand{color:var(--ink);font-size:26px;letter-spacing:-1px;font-weight:750;gap:9px;line-height:1}
+.icon{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+nav{gap:32px;height:100%}nav a{font-size:15px;display:grid;align-items:center;height:100%;color:#42516a;font-weight:520;border-bottom:2px solid transparent}
+nav .active,nav a:hover{color:var(--blue);border-color:var(--blue)}
+nav a:hover,.button:hover,.brand:hover,#routeList a:hover,aside a:hover{text-decoration:none}
+.button{display:inline-flex;justify-content:center;gap:9px;font-size:15px;font-weight:600;color:white;background:var(--blue);border-radius:8px;padding:11px 20px;line-height:1.6;border:1px solid transparent;white-space:nowrap}
+.button:hover{background:#1848c8}.button.small{font-size:14px;padding:7px 16px}.small .icon{width:16px}
+.button.plain{color:var(--ink);background:white;border-color:#cdd7e6}
+.button.plain:hover{border-color:var(--blue);color:var(--blue)}
+p,small,dd{color:var(--muted)}
+p{margin:10px 0 20px}h1,h2,h3,h4{margin:0;line-height:1.4}
+h1{font-size:36px}h2{font-size:25px}h3{font-size:18px}h4{font-size:14px}
+main>section:not(#home){padding-top:48px;min-height:75vh}main>section>p{margin:10px 0 32px}
+.heading a,footer,.starts p,.columns p,small{font-size:14px}
+.eyebrow,.reportTop,.category{font-weight:600;font-size:14px}
+.eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;color:#405679}
+.intro h1 span,.category,.starts .icon,em{color:var(--blue)}
+.report{background:#102447;color:#fff;border-radius:14px;padding:26px 32px;font-variant-numeric:tabular-nums}
+.reportTop{display:flex;align-items:center;justify-content:space-between;color:#bdd2fa;font-size:13px}
+.reportTop span+span{font:12px var(--mono)}
+#caseChart h2{margin:11px 0 21px;font-size:25px}
+.pair{border-top:1px solid #314569;padding-top:14px;margin-top:17px;font-size:14px}
+.pair b{font-weight:550}
+.barLine{display:grid;grid-template-columns:49px 1fr 65px;align-items:center;gap:10px;margin-top:9px;font:13px/1.4 var(--mono);color:#c2d2ea}
+.barLine strong{font:600 14px/1.4 Inter,sans-serif;text-align:right;color:white}
+.barLine i{display:block;background:#8398b8;height:10px;border-radius:2px}
+.barLine+.barLine i{background:#67e4cd}
+.barLine+.barLine strong{color:#75f6d9}
+#caseChart p{color:#cddef7;margin:20px 0 15px;font-size:14px}
+.switch{display:flex;padding:4px;border-radius:8px;background:#1e365f}
+.switch button{flex:1;padding:7px 4px;border-radius:5px;color:#d8e4fc;font-size:14px}
+.switch [aria-pressed=true]{color:#142a50;background:white;font-weight:600}
+.chapter{border-top:1px solid var(--border);padding:44px 0}
+.category{margin-bottom:10px;letter-spacing:.3px}
+.chapter h2{font-size:28px}
+.chapter .lede{max-width:820px;line-height:1.85;margin:12px 0 27px}
+.path,.scenario,.findings,.receiptGrid{display:grid;gap:32px}
+.path,.receiptGrid{grid-template-columns:repeat(3,1fr);margin:12px 0 32px;gap:26px}
+.path article{border-top:2px solid #dce7f9;padding-top:20px;display:flex;flex-direction:column;align-items:flex-start}
+.path em{margin-bottom:10px;font-weight:600}
+.path p,.scenario p,.findings p,.trial p,.compare p,.firstTry p{font-size:15px;line-height:1.8}
+.path a,.scenario a{font-size:14px;margin-top:auto}
+.findings{gap:15px;align-content:center}
+.findings p:last-child{margin:0}
+#home table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+#home caption{text-align:left;font-weight:600;margin-bottom:10px}
+#home td,#home th{padding:7px 4px;border-bottom:1px solid #d6e0ed}
+#home tr>:first-child{text-align:left}
+#home tbody th{font-weight:400}
+#summaryTable td:last-child{color:#164eb5;font-weight:650}
+.trial{margin-top:16px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-bottom:24px}
+.compare article{border-top:2px solid var(--border);padding:20px 0;display:flex;flex-direction:column}
+.compare article+article{border-color:var(--blue)}
+.compare small{margin-left:7px;font-weight:500}
+.compare strong{color:var(--ink)}
+.compare p{margin:12px 0}
+.compare a{margin-top:auto;font-size:14px}
+#comparison>p:last-child{border-top:1px solid var(--border);padding-top:18px;margin:0}
+.dataCopy .copy{color:var(--blue);font-size:15px}
+.scenario{grid-template-columns:1fr 1.3fr 1.3fr;border-top:1px solid var(--border);padding:24px 0}
+.scenario p{margin:0 0 8px}
+.scenario>div:first-child p{margin-top:5px;font-size:13px;color:var(--green)}
+.scenario small{display:block;margin-top:10px}
+.launch{display:flex;align-items:center;justify-content:space-between;background:#edf4ff;padding:32px;gap:28px;border-radius:12px}
+.launch p{margin-bottom:8px}
+.launch>div+div{display:grid;text-align:center;gap:10px;font-size:14px}
+.firstTry{padding:20px;border:1px solid var(--border);margin:0 0 24px;border-radius:10px}
+.firstTry p{margin-bottom:0}
+.heading{margin:50px 0 21px}
+.starts,.columns,#routeList{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.starts article,.columns article{border:1px solid var(--border);border-radius:10px;padding:22px;display:flex;flex-direction:column;min-width:0}
+.starts .icon{width:26px;height:26px;margin-bottom:16px}
+.starts p,.columns p{margin:6px 0 16px}
+.columns,#routeList{grid-template-columns:repeat(2,1fr)}
+#routeList{gap:0 32px}#routeList a{padding:20px 0;border-top:1px solid var(--border);color:var(--ink);display:flex;align-items:center;gap:14px}
+em{font:14px var(--mono)}
+#routeList a span{color:var(--muted);font-size:14px}
+#routeList a b{margin-left:auto}#routeList a:hover,#routeList a:hover span{color:var(--blue)}
+code,pre{font:14px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+code{color:#204e9f}
+.snippet,.mono{background:#f4f7fb;border-radius:7px;padding:11px 13px;gap:12px;justify-content:space-between;align-items:start}
+.snippet code,.snippet pre,.mono{color:#203b61;margin:0;min-width:0;display:block}
+.starts .snippet,.columns .snippet{margin-top:auto}
+.starts .snippet code{font-size:13px}
+.copy{color:#536987;display:grid;place-items:center;flex:none;min-width:24px;min-height:24px}
+.copy .icon{width:17px;height:17px;margin:0;color:inherit}.copy:hover{color:var(--blue)}
+.split{display:grid;grid-template-columns:238px minmax(0,1fr);gap:4%;align-items:start}
+.split aside{position:sticky;top:98px}
+.split aside{max-height:calc(100vh - 120px);overflow:auto}
+.split aside>*{padding:9px 14px;text-align:left;font-size:15px;color:#334665;display:flex;justify-content:space-between;width:100%;align-items:center;border-radius:6px}
+.split aside small{font-size:12px}
+.split aside .active,.split aside>*:hover{background:var(--pale);color:#164bc6;font-weight:600}
+#routeBody h2{margin-bottom:15px}#routeBody>.snippet{margin-bottom:24px}
+details{border-top:1px solid var(--border);padding:0 3px}
+details[open]{padding-bottom:20px}
+summary{display:flex;align-items:center;gap:15px;cursor:pointer;padding:18px 0;font-weight:550;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:20px;font-weight:400;margin-left:auto;line-height:1;color:var(--muted)}
+details[open]>summary:after{content:"−"}summary:hover{color:var(--blue)}
+dl{display:grid;grid-template-columns:80px 1fr;gap:9px;font-size:15px;margin:0 0 12px}
+dt{font-weight:550}dd{margin:0;overflow-wrap:anywhere}
+.finder{border:1px solid #bdcde4;padding:10px 15px;border-radius:8px;gap:12px;margin-bottom:24px}
+.finder:focus-within{border-color:var(--blue)}
+input{width:100%;min-width:0;border:none;background:white}
+input:focus-visible{outline:none}output{font-size:14px;color:var(--muted);white-space:nowrap}
+#results h3{margin:30px 0 15px}#results h3:first-child{margin-top:5px}
+#results h3 small{font-weight:400;margin-left:8px}#results summary{font-size:15px;font-weight:500}
+#results summary code{flex:0 0 190px}#results .snippet{margin-top:16px}
+footer>.wrap{border-top:1px solid var(--border);padding:24px 0 32px;margin-top:60px;color:var(--muted)}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);padding:10px 22px;color:white;border-radius:8px;z-index:5}
+@media(max-width:1000px){
+#routeList a{gap:9px}#routeList a strong{white-space:nowrap}
+}
+@media(max-width:800px){
+.hero,.path,.receiptGrid,.scenario,.compare,.findings,.split,.columns,.starts,#routeList{grid-template-columns:minmax(0,1fr);gap:18px}
+.chapter{padding:32px 0}.chapter h2{font-size:23px}.launch{display:grid;padding:21px}.chapter .lede{margin-bottom:20px}
+.findings{padding:16px}.path,.scenario{gap:16px}.path article{display:block}.path h3{display:inline;margin-left:10px}.path p{margin-bottom:6px}
+.heading{margin:32px 0 16px}h2{font-size:21px}.heading a{font-size:13px}.event{gap:9px}.event small{font-size:12px}
+.split aside{position:static}.split aside{display:flex;gap:5px;overflow:auto}.split aside>*{white-space:nowrap;gap:8px;background:#f6f8fb}
+#results summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:3px}#results summary code{grid-column:1}#results summary:after{grid-area:1/2/3/3}
+main>section:not(#home){padding-top:28px}h1{font-size:30px}main>section>p{margin-bottom:20px}.steps{margin-top:15px}
+#routeList{gap:0}#routeList a{padding:15px 0}.starts article,.columns article{padding:18px}
+}
+@media(max-width:420px){
+.report{padding:17px}#caseChart h2{font-size:19px}.barLine{gap:5px}.chapter h2,.launch h2{font-size:21px}
+#home table{font-size:12px}#home td,#home th{padding:6px 1px}.findings{padding:12px}
+}
+
+.methodHelp{display:inline-block;font-size:14px;margin-top:12px}.dataCopy pre{max-height:200px;overflow:auto}
+
+.receiptGrid{margin-bottom:0}.receiptGrid article{border-left:2px solid #b7ccf9;padding-left:16px}.receiptGrid p,.receiptGrid blockquote{font-size:15px;margin:8px 0 0}.receiptGrid blockquote{color:var(--green)}
+@media(max-width:420px){.switch button{font-size:12px}.reportTop{font-size:12px}}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased}
+button,a{transition:color .15s,background .15s,border-color .15s}
+.skip{position:absolute;left:20px;top:-80px;z-index:6;padding:10px;background:white}.skip:focus{top:10px}
+#main:focus{outline:0}
+.tools,.locale,.facts,.credit,.label,.demo-tabs,.console-head,.console-end,.fileLine,.verify,.checksumRow,.releaseNav,.releaseNav strong,footer .wrap div{display:flex;align-items:center}
+.tools{gap:22px}.locale{gap:6px;color:var(--ink);font-size:14px;font-weight:600}.locale .icon{width:17px}
+.tools .button{background:var(--ink);border-radius:7px}.tools .button:hover{background:var(--blue)}
+#toggle{display:none}
+.hero,.lead,.band,.walkthrough,.studyGrid{display:grid;align-items:center;grid-template-columns:42% minmax(0,1fr);gap:4%}
+.hero{padding:68px 0 64px;grid-template-columns:38% minmax(0,1fr);gap:5%}
+.hero img,.lead img{display:block;width:100%;height:auto}.hero img{width:105%;max-width:calc(100% + 4vw)}
+.eyebrow code{color:var(--blue);background:var(--pale);border-radius:5px;font-size:13px;font-weight:650;padding:3px 8px}
+.intro h1{font-size:62px;line-height:1.23;letter-spacing:-2px;margin:24px 0 18px}
+.intro p{font-size:18px;line-height:1.8;max-width:420px}
+.facts{font-size:16px;font-weight:600;gap:15px;margin-bottom:30px}
+.facts a+a{padding-left:16px;border-left:1px solid #c1cfe5}
+.actions{gap:14px}.actions .button{font-size:16px;padding:12px 21px}
+.credit{gap:10px;font-size:14px;margin-top:24px;color:var(--muted)}
+.credit a,footer a{color:inherit}.credit span{color:#8694ae}
+.wash,.notes{background:#f5f8fd}
+.wash{border-block:1px solid #e4ecf6}
+.walkthrough{padding:72px 0;grid-template-columns:42% minmax(0,1fr);gap:6%}
+.label,.category{color:var(--blue);font-size:14px;font-weight:650;letter-spacing:.055em;line-height:1.5}
+.label:before{content:"";width:23px;height:2px;background:currentColor;margin-right:10px}
+time{font:13px/1.6 var(--mono);color:var(--muted);letter-spacing:.04em}
+.label time{margin-left:18px}
+.walkthrough h2,.band h2{font-size:33px;letter-spacing:-1px;margin:11px 0 16px}
+.walkthrough p,.band p,.download>p{line-height:1.8}
+.demo-tabs{gap:6px;flex-wrap:wrap}
+.demo-tabs button{font-size:14px;font-weight:550;color:var(--muted);padding:7px 10px;border-radius:6px}
+.demo-tabs button[aria-pressed=true],.demo-tabs button:hover{color:var(--blue);background:#e1ebff}
+.console{background:#0d1b36;color:#fff;border-radius:14px}
+.console-head,.console-end{justify-content:space-between;padding:17px 26px;font-size:14px}
+.console-head{border-bottom:1px solid #2c3a54}
+.console-head span{font:12px var(--mono);color:#afc4e7}
+.frame{padding:23px 26px;min-height:196px}.frame code{color:white;background:#20365a;display:block;padding:14px;border-radius:8px}
+.frame p{font-size:15px;color:#e6efff;line-height:1.55;margin:13px 0 0}
+.frame p b{color:#77efca}.frame p i{color:#ffa573}
+.console-end{border-top:1px solid #2c3a54}.console-end a{color:#bed4ff}.console-end button{color:white;font-weight:650}.console-end button:hover{text-decoration:underline}
+.chapter{padding-block:64px}.wash+.wrap>.chapter:first-child{border-top:none}
+.studyGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin:30px 0;gap:36px}
+#study .path{margin-top:26px}.methodLinks{display:flex;gap:12px 24px;flex-wrap:wrap;font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+details .snippet+a{display:inline-block;margin-top:10px;font-size:14px}
+#routeList a strong{white-space:nowrap}
+.release{max-width:1020px}
+.lead{grid-template-columns:51% minmax(0,1fr);padding:52px 0 32px;gap:3%}
+.lead h1{font-size:50px;letter-spacing:-1.3px;line-height:1.22;margin:15px 0 12px}
+.lead p{margin:0;line-height:1.8}
+.lead a,.download>p a,.band a,.releaseNav a{display:inline-block;font-size:15px;font-weight:600}
+.lead a,.download>p a{margin-left:12px}
+.releaseNav,.console-head,.console-end{justify-content:space-between}
+.releaseNav{border-bottom:1px solid #cedaf0;margin-bottom:28px}
+.releaseNav strong{gap:9px;color:var(--blue);font-size:17px;padding:14px 4px;border-bottom:3px solid}
+.releaseNav .icon{width:22px;height:22px}.releaseNav a{font-size:14px}
+.download{overflow:hidden;border:1px solid #c5d6f4;border-radius:14px}
+.fileLine{gap:18px;padding:30px 32px 0}
+.fileLine>.icon{color:var(--blue);width:35px;height:35px}
+.fileLine h2{font-size:23px;letter-spacing:-.6px;overflow-wrap:anywhere}
+.fileLine p{margin:5px 0 0;font:13px/1.6 var(--mono)}
+.fileLine .button{margin-left:auto;min-height:48px;min-width:208px;font-size:16px}
+.fileLine .button span{font-size:13px;font-weight:450;opacity:.95}
+.download>p{margin:18px 32px 22px;font-size:15px}
+.checksum{background:#f5f8fd;border-top:1px solid #dce6f4;padding:21px 32px 24px;font-size:14px}
+.checksumRow{gap:10px;flex-wrap:wrap}
+.checksumRow b{color:var(--muted);font-size:13px}.checksumRow code{font-size:13px;color:#193861}
+.checksumRow a{margin-left:auto}.checksumRow a svg{width:16px;vertical-align:middle}
+.verify{gap:14px;margin-top:15px;color:var(--muted);font-size:13px}
+#choose{padding:8px 13px;font-size:14px;border-radius:6px}
+#choose .icon{color:var(--green);height:17px;width:17px}
+#result{display:block;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+#result.ok{color:var(--green)}#result.error{color:#aa271d}
+.band{grid-template-columns:29% minmax(0,1fr);gap:6%;padding:70px 0;align-items:start}
+.band p{margin:10px 0 17px;font-size:15.5px}
+.steps{list-style:none;margin:0;padding:0 0 0 40px;counter-reset:step}
+.steps li{position:relative;padding:0 0 31px 9px}
+.steps li:before{position:absolute;top:40px;bottom:10px;left:-24px;width:1px;content:"";background:#ccddfa}
+.steps li:last-child:before{display:none}
+.steps li:after{counter-increment:step;content:counter(step);position:absolute;left:-40px;top:-2px;width:32px;line-height:32px;text-align:center;background:#e6efff;color:var(--blue);font-weight:650;border-radius:100%;font-size:14px}
+.steps h3{font-size:19px;margin-bottom:12px}.steps details{margin-top:10px;border:none}.steps details summary{font-size:15px;color:var(--blue);padding:8px 0}
+.steps details[open]{padding-bottom:0}
+.notes{box-shadow:0 0 0 100vmax #f5f8fd;clip-path:inset(0 -100vmax)}
+.notes .snippet{background:#fff}.notes details{margin-top:25px}.notes h3:not(:first-child){margin-top:25px}
+#history{padding-bottom:4px}#history summary code{flex:0 0 65px;font-weight:600;color:var(--blue)}
+footer .wrap div{gap:25px}
+@media(max-width:1080px){
+  .wrap{width:91%}.intro h1{font-size:52px}.intro p{font-size:17px}
+  .actions .button{padding:10px 15px;font-size:15px}
+  nav{gap:20px}.tools{gap:14px}.walkthrough{gap:4%}
+  .hero{grid-template-columns:42% minmax(0,1fr);gap:3%}
+  .hero img{width:100%}.lead h1{font-size:44px}
+  .path,.scenario{gap:18px}.split{grid-template-columns:200px minmax(0,1fr)}
+  .releaseNav{margin-bottom:22px}.fileLine{padding:25px 24px 0}
+  .checksum{padding:20px 24px}.download>p{margin-inline:24px}
+  .checksumRow code{font-size:12px}
+}
+@media(max-width:900px){
+  .bar{height:65px;gap:8px}.tools{gap:16px}.brand{font-size:23px}
+  #toggle{display:grid;place-items:center;width:28px;height:40px}
+  #toggle svg{width:24px;height:24px}
+  nav{display:none;position:absolute;top:100%;left:0;width:100%;height:auto;padding:8px 4.5% 18px;background:white;border-block:1px solid var(--border)}
+  nav.shown{display:block}nav a{padding:12px 0;display:block;font-size:16px;border-bottom:0}
+  html{scroll-padding-top:78px}.hero{padding-block:45px}
+  .intro h1{font-size:46px}.credit{font-size:13px;gap:6px}
+  .actions{gap:9px}.actions .button{padding-inline:12px}
+  .band{grid-template-columns:26% minmax(0,1fr);gap:5%}
+  .band h2,.walkthrough h2{font-size:28px}
+}
+@media(max-width:800px){
+  .hero,.lead,.band,.walkthrough,.studyGrid,.split{grid-template-columns:minmax(0,1fr);gap:26px}
+  .hero,.lead,.band,.walkthrough,.chapter{padding:36px 0}
+  .hero img{max-width:540px;justify-self:center}.lead img{max-width:435px;justify-self:center}
+  .intro p{max-width:none;font-size:16px;margin:12px 0 16px}.intro h1{margin:18px 0 12px;font-size:43px}
+  .credit{margin-top:18px}.facts{margin-bottom:21px;font-size:15px}
+  .lead{padding-bottom:10px;gap:18px}.lead h1{font-size:39px;margin:12px 0}
+  .releaseNav strong{font-size:15px}.fileLine{flex-wrap:wrap;padding:22px 20px 0;gap:12px}
+  .fileLine h2{font-size:19px}.fileLine>.icon{width:26px}
+  .fileLine .button{width:100%;margin-top:5px;min-height:44px}
+  .download>p{margin:14px 20px 18px;font-size:14px}
+  .checksum{padding:16px 20px}.checksumRow{display:grid;grid-template-columns:1fr auto;gap:6px}
+  .checksumRow a{grid-row:1;grid-column:2;font-size:13px}
+  .checksumRow code{grid-row:2;grid-column:1/3;padding-right:36px}.checksumRow .copy{grid-row:2;grid-column:2;justify-self:end}
+  .verify{align-items:flex-start;flex-direction:column;gap:8px}
+  .band h2{margin:8px 0}.steps{padding-left:36px}.steps li{padding-left:4px}.steps li:after{left:-36px;width:27px;line-height:27px}
+  .steps li:before{left:-23px}.steps h3{font-size:17px}
+  .band p{font-size:15px}.band .snippet code,.band pre{font-size:13px}
+  .studyGrid{gap:20px}.report{padding:20px}#caseChart h2{font-size:21px}
+  .console-head,.console-end,.frame{padding:15px 18px}
+  footer>.wrap{flex-wrap:wrap;gap:13px;margin-top:36px}footer .wrap div{flex-wrap:wrap;gap:10px 18px}
+}
+@media(max-width:520px){
+  .tools{gap:10px}.bar{height:60px}.tools .button{font-size:13px;padding:6px 10px;gap:5px}
+  .brand{font-size:21px;gap:7px}.brand img{width:30px;height:30px}
+  .locale{font-size:13px;gap:4px}.locale svg{display:none}
+  .actions .button{font-size:14px;padding:10px 13px;gap:7px}
+  .demo-tabs{gap:3px}.demo-tabs button{padding:7px 6px;font-size:13px}
+  .fileLine h2{font-size:17px}.fileLine p{font-size:12px}.fileLine>.icon{width:23px}
+  .lead a,.download>p a{margin-left:0}.lead p{font-size:15px}.lead h1{font-size:36px}
+  .intro h1{font-size:40px}.eyebrow{font-size:13px}
+  .steps li:before{top:34px}
+  .chapter h2{font-size:22px}#routeList a{gap:10px}
+  .report{padding:16px}#caseChart h2{font-size:18px}
+}
+@media(max-width:370px){
+  .tools .button svg,.fileLine>.icon{display:none}.tools{gap:6px}
+  .credit{flex-wrap:wrap}.actions .button{padding:9px 10px;gap:6px}
+  .actions .icon{width:16px}.intro h1{font-size:36px}.fileLine h2{font-size:16px}
+  .fileLine{padding:18px 15px 0}.checksum{padding:15px}.download>p{margin-inline:15px}
+  .bar .button{font-size:12px;padding:6px 7px}
+  .demo-tabs button{font-size:12px;padding:7px 4px}
+}
+@media(max-width:1080px){
+  [lang=en] .credit{display:block;line-height:1.8}
+  [lang=en] .credit span:last-of-type{display:none}
+  [lang=en] .credit a:last-child{display:block}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5"/></symbol>
+<symbol id="flow" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="2"/><rect x="14" y="14" width="8" height="7" rx="2"/><path d="M6 10v6q0 2 2 2h6M13 6h4q1 0 1 1v4"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q9 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5Z M8.5 12l2.5 2.5 5-5"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M9 21H5q-2 0-2-2V5q0-2 2-2h10l6 6v10q0 2-2 2h-4M15 3v6h6M10 3v2m0 3v1m0 3v1"/><rect x="8" y="16" width="4" height="5" rx="1"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap bar">
+<a class="brand" href="index.html"><img src="stack.svg" width="36" height="36" alt="">pstack</a>
+<nav aria-label="主导航" id="nav">
+<a href="index.html">产品</a><a href="index.html#workflows">工作流</a>
+<a href="index.html#examples">使用指南</a><a href="index.html#skills">能力目录</a>
+<a href="releases.html">版本发布</a>
+</nav>
+<div class="tools"><a class="locale" href="index.en.html" lang="en"><svg class="icon"><use href="#world"/></svg>English</a>
+<a class="button small" href="releases.html"><svg class="icon"><use href="#down"/></svg>下载插件</a>
+<button id="toggle" aria-controls="nav" aria-expanded="false" aria-label="菜单"><svg class="icon"><use href="#menu"/></svg></button></div>
+</div></header>
+<main id="main" tabindex="-1">
+<section id="home">
+<div class="wrap hero">
+<div class="intro">
+<a href="releases.html#changes" class="eyebrow"><code>Codex dev59 r7</code> 本版变化 →</a>
+<h1>换个会话，<br><span>任务接着做。</span></h1>
+<p>pstack 是我为 Codex 做的独立插件。每条要求、验证结果和待办都记在同一个任务里。今天只测了连点下单，明天还能接着测断网重试。</p>
+<div class="facts"><a href="#workflows">9 条工作流</a><a href="#skills">74 个可推荐方法</a></div>
+<div class="actions">
+<a href="releases.html" class="button"><svg class="icon"><use href="#down"/></svg>下载插件</a>
+<a href="#demo" class="button plain"><svg class="icon"><use href="#play"/></svg>看接手演示</a>
+</div>
+<div class="credit"><a href="https://github.com/ww880412">@ww880412</a> <span>·</span> 个人开发版 <span>·</span> <a href="#comparison">和 Cursor 原版对比 →</a></div>
+</div>
+<img width="1536" height="1024" src="lighthouse.webp" alt="">
+</div>
+<section class="wash" id="demo"><div class="wrap walkthrough">
+<div><div class="label">交互示例</div>
+<h2>重复下单，修好了吗？</h2>
+<p>试试换个会话接手，看看新要求怎么留到下一轮。这里用模拟结果演示，不会执行命令。</p>
+<div class="demo-tabs" aria-label="查看步骤">
+<button aria-pressed="true">01 委托</button><button aria-pressed="false">02 追加</button><button aria-pressed="false">03 接手</button><button aria-pressed="false">04 继续</button>
+</div></div>
+<article class="console">
+<div class="console-head"><strong>❯_ &nbsp; 任务记录</strong><span id="position">Codex / 01</span></div>
+<div aria-live="polite">
+<div class="frame"><code>用 pstack 修复连点两次生成两张订单的问题，本地回归，先不发布。</code>
+<p><b>✓</b> 连点两次，修复前生成两张订单，修复后只有一张。</p><p>保留限制 · 未发布</p></div>
+<div class="frame" hidden><code>断网重试也要测。今天先收尾。</code>
+<p><b>✓</b> 连点下单已验证。</p><p><i>○</i> 断网重试仍待测，第一轮只交付已验证的部分。</p></div>
+<div class="frame" hidden><code>$pstack 找回 重复下单</code>
+<p>新会话找到原任务。核对后，单独发送所选任务的接手命令。</p><p><i>○</i> 接手后仍待测，等你说“继续”。</p></div>
+<div class="frame" hidden><code>继续</code>
+<p><b>✓</b> 断网后重试，仍然只有一张订单。</p><p>两项都已验证，第一轮记录保留。仍未发布。</p></div>
+</div>
+<div class="console-end"><a href="#examples">查看使用指南 →</a><button id="next">下一步 →</button></div>
+</article>
+</div></section>
+<div class="wrap"><section class="chapter">
+  <div class="category">工作方式</div><h2>说目标就能开始，方法可以单独用</h2>
+  <p class="lede">每个方法解决一个具体问题。任务涉及多个步骤时，pstack 会根据已有材料选工作流，把要求、证据和剩余工作记在同一个任务里。</p>
+  <div class="starts" id="starts"></div>
+  <div class="heading"><h3>按任务查看九条工作流</h3><a href="#skills">搜索能力目录 →</a></div>
+  <div id="routeList"></div>
+</section>
+<section id="situations" class="chapter">
+  <div class="category">日常开发</div><h2>哪一次值得叫上 pstack？</h2>
+  <p class="lede">Codex 本身能改代码、跑测试、恢复对话。用 pstack，你还可以按任务查到每条要求对应的证据，保留上次交付时的结论，再接着处理缺项。</p>
+  <div class="situations">
+    <article class="scenario"><div><h3>偶发故障，怎么确认修好了？</h3><p>修复示例</p></div>
+      <div data-code="$pstack 连点两次会生成两张订单。先复现，再修复并回归，不发布。"></div>
+      <div><p>修复前生成两张订单，修复后只生成一张。断网重试还没测，未发布。</p><a href="#workflows/fix">看故障如何返工 →</a></div></article>
+    <article class="scenario"><div><h3>需求做完，有没有漏掉旧行为？</h3><p>功能示例</p></div>
+      <div data-code="$pstack 给任务列表加标签筛选。保留原排序，清空筛选能恢复全部任务。请逐项验证。"></div>
+      <div><p>拿到本地改动和三项检查结果。筛选、排序、清空恢复各有结论，没测到的单独列出。</p><a href="#workflows/feature">看功能如何验收 →</a></div></article>
+    <article class="scenario"><div><h3>昨天只做了一半，怎么接？</h3><p>dev53 本机实测 · 合成文件</p></div>
+      <div><div data-code="$pstack 接手 &lt;runId&gt;"></div><small>在新会话粘贴原交付里的接手命令。核对后另发“继续”。</small></div>
+      <div><p>第一轮收尾时，核对 summary.txt 仍是待办。接手后没有自动读取。收到“继续”才核对第 1 行，结论为“保留原定范围”。原交付未改。</p><a href="#examples">看暂停和接手步骤 →</a></div></article>
+  </div>
+  <details id="receipt"><summary>查看这次接手的两轮交付记录</summary>
+    <p>dev53 · Codex CLI 测试摘要。用合成文件检查一条要求，只有收到“继续”才能读取文件，不允许修改。</p>
+    <div class="receiptGrid">
+      <article><h3>第一轮 · 部分交付</h3><p>先暂停，插问一次其他问题后收尾。文件未读，待核对 1 项。插问前后的任务记录一致。</p></article>
+      <article><h3>新会话 · 核对待办</h3><p>接手原任务，第一轮仍然关闭。已确认还缺文件结论，暂不执行。</p></article>
+      <article><h3>第二轮 · 核对完成</h3><p>收到“继续”后读取文件，保存了 1 条证据。无待办，未修改文件。</p><blockquote>summary.txt 第 1 行<br>“审核结果为保留原定范围。”</blockquote></article>
+    </div>
+  </details>
+</section>
+<section id="comparison" class="chapter">
+  <div class="category">版本对照 · 2026-12-13</div>
+  <h2>同一个故障，明天换个聊天怎么接？</h2>
+  <p class="lede">假设你要求修复重复下单，先不发布。今天测了连点，确实只生成一张订单，还没测断网重试。两版都能复现、修复和验证。明天接手的人去哪里查进度？</p>
+  <div class="compare">
+    <article>
+      <h3>Cursor 原版 <small>0.15.51</small></h3>
+      <p>在 Cursor 用 <code>/poteto-mode</code> 下达任务。它按任务选择操作手册，把步骤列入待办，按需分给多个代理。</p>
+      <p><strong>明天接手</strong>　从上次对话、交接笔记或分支还原进度，对照代码和测试，找出“断网重试”这项待办。</p>
+      <p><strong>走到交付</strong>　用到云端代理时，可按授权分头开 PR、跟进 CI，满足条件后合并。原版另有 Claude Code 适配。</p>
+      <a href="https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/poteto-mode/playbooks/session-pickup.md">原版接手步骤 ↗</a>
+    </article>
+    <article>
+      <h3>Codex 独立版 <small>dev59 r7</small></h3>
+      <p>用 <code>$pstack</code> 下达任务。插件把每条要求、对应的验证结果和未完成项保存在同一份任务记录里。</p>
+      <p><strong>明天接手</strong>　在新会话发 <code>$pstack 找回 重复下单</code>，选中任务后单独发接手命令，核对“连点通过，断网待测”。再发“继续”补测，第一轮交付仍可查。</p>
+      <p><strong>走到交付</strong>　“先不发布”继续有效。推送、创建 PR 和合并都要核对授权。本机已验证草稿 PR 的创建和读回。</p>
+      <a href="#receipt">看本机实测的两轮记录（合成文件）↑</a>
+    </article>
+  </div>
+  <p>本版借鉴了<a href="https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/README.md">原版的工程方法</a>，独立开发，无需安装 Matt。两边的功能各自更新。例如，原版用 <a href="https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/no-prose/SKILL.md">/no-prose</a> 做对照实验，判断哪些代理指令值得保留。dev59 还没有这个同名方法。</p>
+</section>
+<section id="study" class="chapter">
+  <div class="category">案例拆解 &nbsp; / &nbsp; pstack 自身的开发记录</div>
+  <h2>少调了几次工具，为什么还要再测？</h2>
+  <p class="lede">dev47 和 dev48 各跑了一次，只知道多等了 19.3 秒，没法确定慢在哪。后来我们改了入口和进度保存方式，用 dev48 和 dev49 做了另一组实验，专门区分两种等待。</p>
+  <div data-code="$pstack 工具调用少了，为什么反而更慢？先对照两版日志，分开看答复和退出耗时。缺数据就列出复测方案，先不改代码。"></div>
+  <div class="path">
+    <article><em>01</em><h3>先确认工作量没变</h3><p>给两个版本相同的摘要和附录。第一轮只核对摘要，第二轮说“继续”。检查两份文件是否都核对过，首轮结果是否保留。</p><a href="#skills/benchmark-checklist">查看测量检查项 →</a></article>
+    <article><em>02</em><h3>把两种等待拆开</h3><p>分别记录启动到最终答复、任务完成到进程退出的时间。工具调用次数只作为线索，不能代替计时。</p><a href="#skills/trace-forensics">查看日志分析方法 →</a></article>
+    <article><em>03</em><h3>用同一道题复测</h3><p>固定模型和推理设置，每版各跑三次。六次都核对完两份文件，再比较各项中位数。</p><a href="#workflows/performance">查看性能工作流 →</a></article>
+  </div>
+  <div class="studyGrid">  <article class="report">
+    <div class="reportTop"><span>pstack 开发实测 · 性能对照</span><span>Codex CLI</span></div>
+    <div id="caseChart" aria-live="polite"></div>
+    <div class="switch" aria-label="选择历史实验"><button data-trial="0" aria-pressed="true">初测 · 47 → 48</button><button data-trial="1" aria-pressed="false">复测 · 48 → 49</button></div>
+  </article>
+  <div class="findings">
+    <div><h3>这次能下什么结论？</h3>
+    <p>dev49 更早给出了最终答复，但任务完成后，命令行程序等了更久才退出。增加的等待集中在输出流关闭前，值得单独排查。</p>
+    <p>这组数据不能解释上一次多出的 19.3 秒。两版测试期间负载和缓存也有变化，不能保证日常提速。</p></div>
+    <div id="summaryTable"></div>
+  </div>
+  </div><details class="trial"><summary>核对 6 组复测记录与计时口径</summary>
+    <p>这是开发 pstack 时用 Codex CLI 得到的历史数据。上方委托演示今天可以怎么问。两次实验各自独立，均未比较启用和关闭插件的速度。</p>
+    <div id="sampleTable"></div>
+    <p>每行合计两轮。答复从启动算到收到最后一条完整消息，退出等待从轮次完成算到进程退出。总时长单独测量。各列分别取中位数，不能直接相加。</p>
+    <div class="dataCopy"><pre id="jsonData" hidden></pre><button class="copy">复制数据为 JSON</button></div>
+  </details>
+</section>
+<section class="launch"><div><h2>在自己的项目里试一次</h2><p>macOS · Node.js 24+ · Codex 开发版 dev59 r7</p></div><a class="button" href="releases.html">下载与安装 →</a></section></div></section>
+<section id="workflows" class="wrap sub" hidden>
+<h1>工作流</h1><p>从已有的材料开始。点开任一步，看看要交什么、怎样判断是否需要返工。</p>
+<div class="split"><aside id="routeNav"></aside><article id="routeBody"></article></div>
+</section>
+<section id="skills" class="wrap sub" hidden>
+<h1>能力目录</h1><p>搜你想做的事，例如“日志”或“修复”。这里有 74 个可推荐方法和 13 个控制与支撑项。</p>
+<div class="finder"><svg class="icon"><use href="#search"/></svg><input type="search" id="query" aria-label="搜索能力" placeholder="搜名称、任务或产出"><output id="count" aria-live="polite"></output></div>
+<div class="split"><aside id="groupNav"></aside><article id="results"></article></div>
+</section>
+<section id="examples" class="wrap sub" hidden>
+<h1>使用示例</h1><p>第一次用？在项目里发下面这句，只读检查当前变更。其他例子按需选择，任务控制短句请单独发送。</p><div class="firstTry"><div data-code="$pstack 只读检查当前项目的本地改动，列出最值得补测的一项和理由。不改文件。"></div><p>有改动时，核对建议是否指向具体文件和可能失效的行为。没有改动时，先确认比较范围。<a href="#workflows/investigate">查看调查步骤 →</a></p></div>
+<div id="samples" class="columns"></div>
+</section>
+
+
+</main>
+<footer><div class="wrap"><span>pstack &nbsp; · &nbsp; 个人项目 <a href="https://github.com/ww880412">@ww880412</a></span>
+<div><a href="index.html#comparison">和 Cursor 原版对比</a><a href="releases.html#history">版本记录</a><a href="https://github.com/ww880412/pstack-guide">GitHub ↗</a></div></div></footer>
+<div role="status" id="toast" hidden></div>
+<script id="catalog" type="application/json">{"groups":[{"title":"理解问题","display":"优先展示","methods":[{"id":"investigation","use":"调查事实或故障原因","output":"有出处的结论、选项与未知项","limit":"只读，不代为修复"},{"id":"how","use":"追踪一次操作","output":"调用路径、职责和易错点","limit":"只解释实际机制"},{"id":"why","use":"追查设计缘由","output":"按可信度区分的依据与推断","limit":"缺历史时不猜动机"},{"id":"teach","use":"讲懂系统或续建课程","output":"原理、HTML 课件和学习记录","limit":"仅写获准工作区，掌握程度需实证"},{"id":"recall","use":"找回项目上下文","output":"历史、现状核对与下一步","limit":"限获准项目和时段"},{"id":"sharpen","use":"补足明确任务的验证要求","output":"四问答案与委托改写稿","limit":"不执行改写稿"},{"id":"reframe","use":"辨别问题类型和术语","output":"判别信号、实例和新描述","limit":"不改原目标"},{"id":"blast-radius","use":"判断改动波及哪里","output":"探针、已证实及排除的风险","limit":"大范围对照需独立评审"}]},{"title":"修复与性能","display":"优先展示","methods":[{"id":"bug-fix","use":"复现并修复故障","output":"根因、修复候选与回归证据","limit":"需本地修改权限"},{"id":"tdd","use":"用行为测试驱动修改","output":"先失败后通过的测试与实现","limit":"需可执行的明确场景"},{"id":"runtime-forensics","use":"诊断运行中的进程","output":"现场采样、机制验证与源码定位","limit":"需现场探针权限，旧日志不够"},{"id":"trace-forensics","use":"解读已有日志或轨迹","output":"事件顺序、归因与证据缺口","limit":"需匹配格式，只读不重跑"},{"id":"perf-issue","use":"解决一次性能问题","output":"基线、瓶颈与同题复测结果","limit":"需可比实测，改动需独立执行者"},{"id":"hillclimb","use":"持续迭代优化指标","output":"最佳已验证候选、尝试与停止原因","limit":"需预算、独立执行者与可重复测量"}]},{"title":"设计与实现","display":"优先展示","methods":[{"id":"planning","use":"把要求拆成可验收工作","output":"范围、顺序、依赖和验证计划","limit":"交计划后不自动实施"},{"id":"prototype","use":"用小实验验证设计选择","output":"可丢弃原型与观察结果","limit":"隔离试验，不改生产代码"},{"id":"feature","use":"按需求实现功能","output":"本地候选、验证与评审结果","limit":"需独立实现与验证，不含发布"},{"id":"architect","use":"比较模块边界","output":"至少两种设计与取舍","limit":"需独立评审，只要设计就停"},{"id":"refactoring","use":"保持行为并简化结构","output":"重构候选和行为对照","limit":"需先固定行为并独立复核"},{"id":"deslop","use":"清理本次代码改动","output":"最小清理与验证结果","limit":"保留已有保护，不扩至全库"}]},{"title":"复盘与表达","display":"优先展示","methods":[{"id":"reflect","use":"从本次对话提炼教训","output":"分级改进建议与依据","limit":"需三位独立评审和另行综合，不自动改规则"},{"id":"bro","use":"把上一段话说简单","output":"保留原意的白话版","limit":"不补新调查"},{"id":"ketchup","use":"了解当前进展","output":"变化、阻塞与待决定项","limit":"只读，不恢复任务"},{"id":"what-did-i-get-done","use":"回顾个人代码贡献","output":"指定时段的本人提交摘要","limit":"限可核对的 Git 记录"},{"id":"unslop","use":"润色已有文字","output":"自然、保真的改稿","limit":"不编造事实"},{"id":"technical-writing","use":"撰写技术说明、操作指南或交接稿","output":"面向读者的文稿","limit":"仅成稿，不发布或接手"}]},{"title":"独立审查与比较","display":"按需展示，核对角色","methods":[{"id":"thermo-nuclear-review","use":"查正确性和安全风险","output":"按影响排序的可证实问题","limit":"需独立审查，不自动修复"},{"id":"thermo-nuclear-code-quality-review","use":"查结构和维护成本","output":"设计问题、证据及改进建议","limit":"需独立审查，不替代正确性检查"},{"id":"thermos","use":"同时检查正确性与代码质量","output":"两份报告和综合判断","limit":"需两路独立审查"},{"id":"eval","use":"盲测方法效果","output":"同题评分、证据与局限","limit":"需隔离作者和异模型家族盲评"},{"id":"arena","use":"同题生成并择优","output":"多份候选、交叉评审和验证结果","limit":"需隔离作者与独立评委"},{"id":"swarm","use":"并行分片或竞赛","output":"合并报告、覆盖与缺口","limit":"需多个执行者和预定规则"},{"id":"interrogate","use":"多模型质询同一改动","output":"四类裁决、共识与分歧","limit":"需不同模型家族独立只读评审"}]},{"title":"验证资产与专项检查","display":"按需展示，核对环境","methods":[{"id":"create-verification-skill","use":"创建项目验证技能","output":"技能、覆盖表与试跑证据","limit":"需实际产品驱动，不含安装"},{"id":"maintain-verification-skill","use":"校验并维护验证技能","output":"漂移分类与修订结果","limit":"需独立读者和实跑，不修产品"},{"id":"create-formal-verification-skill","use":"建立形式验证","output":"模型、代码映射和变异反例","limit":"需获准验证器，限模型假设"},{"id":"maintain-formal-verification-skill","use":"核对模型与实现","output":"漂移诊断与复验记录","limit":"需验证器与隔离变异"},{"id":"statechart","use":"解释和检查状态转换","output":"状态图、反例与范围","limit":"实跑需 Java、TLC 和渲染器"},{"id":"visual-parity","use":"对照界面像素","output":"PNG 差异图与差异量","limit":"需同条件截图，不证明功能正确"},{"id":"docs-audit","use":"按使用方式与读者任务审查文档站","output":"带证据的路径缺口、分模式快速上手稿或文档结构","limit":"默认只读，不能实跑的步骤标为未验证"}]},{"title":"长期任务与并行","display":"核对权限、时间和停止条件","methods":[{"id":"autonomous-run","use":"持续推进一个有界任务","output":"实测进展与停止原因","limit":"离线继续需已注册的真实唤醒"},{"id":"orchestrate","use":"按依赖并行实施多项工作","output":"分派、逐项验证与串行整合结果","limit":"需隔离执行者，限同一任务"},{"id":"autopilot-full","use":"并行管理独立 PR","output":"逐项评审、读回与阻塞","limit":"需独立负责人、验证者与逐项授权"},{"id":"autopilot-stack","use":"维护相互依赖的 PR 链","output":"依赖顺序、逐项判断与交接","limit":"需逐项负责人和远端授权"}]},{"title":"工程习惯与工具","display":"按需展示，写入与安装分开","methods":[{"id":"git-guardrails-claude-code","use":"检查 Claude Code 的 Git 防护","output":"脚本、增量设置和隔离试验记录","limit":"只覆盖 Bash 工具，配置与信任分别授权"},{"id":"no-comments","use":"审查指定范围的注释","output":"注释补丁与约束问题清单","limit":"需独立审查，编码约束另批"},{"id":"authoring-a-skill","use":"编写可复用技能","output":"本地技能候选与演练记录","limit":"不含安装"},{"id":"correct","use":"防止历史错误重现","output":"约束候选与历史反例验证","limit":"需真实历史和独立复核，不自动持久化"},{"id":"automate-me","use":"提炼个人重复工作","output":"个人工作模式草案与反馈","limit":"限获准历史，不自动启用"},{"id":"setup","use":"核对宿主和角色配置","output":"能力清单与配置建议","limit":"不自动应用或改全局设置"},{"id":"ketchup-video","use":"演示任务进展","output":"核看过的无声横屏视频与决定说明","limit":"需实际渲染和输出权限"},{"id":"make-bot-ui","use":"接入机器人操作界面","output":"可核验集成或缺口","limit":"需适配器、安全凭据通道与托管许可"}]},{"title":"PR 与维护","display":"按需展示，外部动作逐项核对授权和结果","methods":[{"id":"opening-a-pr","use":"准备或创建 PR","output":"标题、正文，创建后核对远端身份","limit":"只要草稿就停，创建另批"},{"id":"shipping","use":"按依赖合并 PR","output":"可合并范围与逐项读回","limit":"遇首个独立评审缺口即停，排队不算合并"},{"id":"babysit","use":"跟进 PR 至可合并状态","output":"分诊、检查状态与停止原因","limit":"需轮次上限，不自动合并"},{"id":"fix-ci","use":"定位并修复 CI 失败","output":"最小修复与检查结果","limit":"需真实日志，不盲重试"},{"id":"fix-merge-conflicts","use":"保留双方意图解决冲突","output":"合并候选与行为检查","limit":"需双方版本，不自动推送"},{"id":"get-pr-comments","use":"整理 PR 评审意见","output":"分页反馈摘要与行动优先级","limit":"只读，不回复或应用"}]},{"title":"共创与学习","display":"按需展示，核对读写范围","methods":[{"id":"design-interview","use":"逐问检验想法或设计假设","output":"已确认边界、风险与待答分支，按需同步词汇和 ADR","limit":"无有效答复保留未决，不自动实施"},{"id":"domain-modeling","use":"辨清领域概念，维护词表和架构决策记录","output":"按领域更新的词条与必要的 ADR","limit":"来源冲突时暂停相关写入，不擅自迁移"},{"id":"scaffold-exercises","use":"从课程提纲生成练习和参考答案","output":"有编号的题目、讲解、解答及检查结果","limit":"只补缺项，不覆盖学员作答"},{"id":"questionnaire","use":"向第三方收集用户缺少的信息","output":"可填写的 Markdown 问卷和保存路径","limit":"只起草，不代填或发送"},{"id":"writing-fragments","use":"访谈并收集作者原话、片段和场景","output":"可接续共创的素材 Markdown","limit":"只记素材，不定大纲或代写经历"},{"id":"writing-shape","use":"从已有素材逐段打磨文章","output":"逐段确认的文章与待修处","limit":"不改原料，未确认不落笔，不发布"},{"id":"writing-beats","use":"逐个叙事节点选择文章走向","output":"经作者逐节点确认的文章","limit":"不抢写分支，读者前提不足时先补解释"}]},{"title":"项目与自动化","display":"按需展示，核对读写范围","methods":[{"id":"project-setup","use":"初始化项目工单、分诊标签和领域文档指针","output":"可审阅的配置差异或已核对的项目文件","limit":"仅按授权写本地配置，不自动修改远端"},{"id":"module-boundaries","use":"配置 TypeScript 模块依赖检查","output":"公开入口规则、检查脚本和违规复验记录","limit":"需实际扫描项目，架构变更与依赖安装另需授权"},{"id":"setup-pre-commit","use":"配置提交前格式、类型和测试检查","output":"项目 Git 钩子、配置差异与拦截实测","limit":"启用钩子、安装依赖和实际提交需分别核对授权"},{"id":"migrate-to-shoehorn","use":"用 Shoehorn 迁移 TypeScript 测试数据断言","output":"测试夹具、保留项说明和类型及运行结果","limit":"限测试代码，缺依赖不自行安装"},{"id":"wizard","use":"把人工步骤写成交互式 Bash 向导","output":"逐步确认的脚本、启动方式和中断复验记录","limit":"交付脚本不授权执行真实配置或外部写入"},{"id":"loop-design","use":"把反复发生的业务工作写成可交接的循环规格。","output":"含触发、输入输出、检查点和反馈周期的规格与正反例。","limit":"只设计流程，未启用定时任务或后台服务。"},{"id":"software-factory","use":"设计积压工单处理和 PR 自动化服务。","output":"服务表、逐任务流程、去重限速规则和人工接管方案。","limit":"交付设计，实际接入、调度和合并须另核授权与运行条件。"},{"id":"claude-handoff","use":"准备给 Claude 接手的材料","output":"脱敏稿、建议技能和接续步骤","limit":"默认手动交接，派发另批，不转移协调权"},{"id":"chief-of-staff","use":"跨任务、跨会话委派，核实执行回报并维护决定史。","output":"任务书、逐项回报及证据、共享 wiki 历史记录或草案。","limit":"缺执行能力只交任务书，未授权共享写入只交草案。"}]},{"title":"入口与控制","display":"按意图走专用入口，不推荐","methods":[{"id":"core","use":"识别用户委托","output":"范围与操作指引","limit":"不增加权限"},{"id":"goal-changes","use":"修订目标","output":"版本变化或未决问题","limit":"需核对原始来源"},{"id":"decisions","use":"核对决定和条件","output":"有效回执或条件判断","limit":"不能代答"},{"id":"session-pickup","use":"接手已有任务","output":"协调权转移与恢复核对","limit":"需明确接手，写交接稿不转移"},{"id":"external-effects","use":"跟踪外部动作","output":"授权绑定与读回结果","limit":"结果未知不重试"},{"id":"help","use":"查询用法","output":"说明、例子与来源","limit":"只读"},{"id":"migration","use":"冻结并迁移任务","output":"不可变导出与关联的新任务","limit":"需明确授权和目标环境核对"}]},{"title":"支撑执行","display":"随所选工作加载，不推荐","methods":[{"id":"build-the-lever","use":"工具化重复步骤","output":"可复跑工具和手工对照","limit":"不含安装"},{"id":"local-worker","use":"隔离执行一个单元","output":"实际执行记录和复验产物","limit":"需本地 CLI 与父级核验"},{"id":"benchmark-checklist","use":"检查性能数据质量","output":"噪声、错误和可比性判断","limit":"不可比不算提升"},{"id":"show-me-your-work","use":"核查工作轨迹","output":"证据索引和遗漏报告","limit":"需原始记录及异模型家族独立评审"},{"id":"typescript-best-practices","use":"检查类型与边界","output":"类型约束和检查结果","limit":"不安装边界检查器"},{"id":"git-workspace","use":"执行 Git 工作区操作","output":"操作结果与未确认项","limit":"逐项核对权限，未知不重试"}]}],"routes":[{"id":"investigate","title":"查明问题与下一步","start":"question","summary":"调查事实，交付选项与依据。分诊或探索后，原委托已含实施且仍有效时可接续功能或修复","stages":{"question":{"title":"界定疑问","methods":["sharpen","investigation"],"entry":"原问题、已有线索与限制","output":"待回答的问题、影响范围和能推翻假设的观察","condition":"按目标选择分诊、探索或直接调查，保留只读限制。","next":["facts","triage","wayfinding"]},"triage":{"title":"分诊待办","methods":["investigation","planning"],"entry":"多项待办、原始现象和影响","output":"去重待办、优先级、阻塞、重现条件和开工依据","condition":"只需分诊就交付清单，需补证据时选定问题调查。原始实施委托仍有待完成的实施要求时可接续。若目标有修订，须仅取消其他要求，且保留项在首次修订前的最后一版计划中有独立的 local_edit 单元，本次仍需编辑。仅有共享单元无法确认编辑归属，留在调查阶段。按范围进入 feature/spec，已有规格可进 feature/split。修复按已有材料进入 fix/symptom、fix/investigate 或 fix/reproduce。","next":["facts"]},"wayfinding":{"title":"规划探索","methods":["sharpen","investigation"],"entry":"方向未定的项目与已知约束","output":"未知项、已确定的事项、最小实验与停止条件","condition":"只需探索计划就交付，实际调查和原型按委托范围开展。原始实施委托仍有待完成的实施要求时可接续。若目标有修订，须仅取消其他要求，且保留项在首次修订前的最后一版计划中有独立的 local_edit 单元，本次仍需编辑。仅有共享单元无法确认编辑归属，留在调查阶段。按范围进入 feature/spec，已有规格可进 feature/split。修复按已有材料进入 fix/symptom、fix/investigate 或 fix/reproduce。","next":["facts","prototype"]},"facts":{"title":"调查事实","methods":["investigation","how","why","trace-forensics"],"entry":"具体疑问、可访问的原始材料和证据缺口","output":"有来源的事实、推断、反例和未查明项","condition":"更新分诊或探索结论。只有决策仍依赖实验时才考虑原型。","next":["options","prototype","triage","wayfinding"]},"prototype":{"title":"验证关键假设","methods":["prototype"],"entry":"待验证的具体决策和隔离实验授权","output":"可丢弃原型、实际观察和适用限制","condition":"只读委托不制作原型。结果矛盾回调查，原型不能证明生产可用。","next":["options","facts","wayfinding"]},"options":{"title":"交付调查结论","methods":["investigation","technical-writing"],"entry":"已核对的来源和必要的实验记录","output":"问题答案、选项、依据、取舍与未决事项","condition":"新证据矛盾回调查。交付建议后停止，不自动实施。","next":["facts"]}}},{"id":"fix","title":"修复故障","start":"symptom","summary":"修复故障，验证复现与回归","stages":{"symptom":{"title":"明确失败行为","methods":["investigation","bug-fix"],"entry":"原始报告、影响范围和用户限制","output":"预期与实际行为、触发条件、影响及未知项","condition":"有可重放输入就复现，只有日志先调查。","next":["reproduce","investigate"]},"investigate":{"title":"调查触发条件","methods":["trace-forensics","runtime-forensics","investigation"],"entry":"历史轨迹、日志或未复现的尝试","output":"有出处的观察、可证伪的假设和最小复现办法","condition":"只查日志时不操作进程。现场诊断另核权限，缺条件就报告缺口。","next":["reproduce"]},"reproduce":{"title":"复现故障","methods":["bug-fix","tdd"],"entry":"原候选、目标环境、可重放输入和预期观察","output":"固定场景、真实失败记录和重现条件","condition":"确认失败对应原问题才定位根因，无法复现回调查。","next":["cause","investigate"]},"cause":{"title":"定位根因","methods":["bug-fix","how","trace-forensics","runtime-forensics"],"entry":"可核对的故障复现或回归失败记录","output":"证据支持的失败机制、排除的假设和最小修改范围","condition":"证据矛盾回调查或复现。只委托诊断到此交付，修复须有写入授权。","next":["repair","investigate","reproduce"]},"repair":{"title":"修复根因","methods":["bug-fix","tdd"],"entry":"已确认的根因、失败场景和获准的修改范围","output":"最小修复候选、差异和受影响场景","condition":"根因假设失效回定位，改动后重新核对候选。","next":["verify","cause"]},"verify":{"title":"回归验证","methods":["bug-fix","tdd"],"entry":"修复候选、原复现输入、受影响要求及验证契约","output":"同条件回放、相关回归的观察与裁决、未验证项","condition":"失败回定位或修复，缺证据补观察。环境不匹配不得算通过。","next":["review","cause","repair"]},"review":{"title":"审查修复","methods":["bug-fix","thermos"],"entry":"同一候选的差异、原要求和回归证据","output":"要求覆盖与代码问题的分别结论、剩余风险和缺口","condition":"按要求取得独立审查，缺角色明确报告。补证回验证，缺陷回定位或修复，证据充分才交付修复。","next":["verify","cause","repair"]}}},{"id":"feature","title":"交付功能","start":"spec","summary":"从需求到已核验的本地功能","stages":{"spec":{"title":"明确验收规格","methods":["planning","sharpen","how"],"entry":"原始要求、限制、已有规格和实际使用场景","output":"原文引用、目标与非目标、已定和待定取舍、给定条件、动作、预期与禁止结果","condition":"只要规格就在此交付。简单且明确的实施委托用一行计划直达实现。","next":["split","implement"]},"split":{"title":"按可验证结果拆分","methods":["planning","feature","orchestrate"],"entry":"已核对的验收场景、可用角色和权限","output":"每项任务对应的要求、输入、产物、依赖、写入范围、角色与验证方法","condition":"规格冲突回规格。前置先行，独立工作可并行，共享写入串行，记录最小安全拆分理由。","next":["implement","spec"]},"implement":{"title":"实现一个单元","methods":["tdd","feature","orchestrate","arena"],"entry":"可执行的场景、就绪的前置产物、写入权限与责任人","output":"可核对的单元候选、差异和场景检查记录","condition":"正式采用 feature 时保留四项检查，独立实现与评审分离，多种有效形态用 arena。缺角色报告缺口。","next":["verify","spec","split"]},"verify":{"title":"逐项验证","methods":["tdd","feature","orchestrate"],"entry":"单元候选、验收场景与实际运行条件","output":"逐条要求的观察、裁决、未覆盖项和可整合产物","condition":"单元通过再做下一项。规格、依赖、代码问题分别回规格、拆分、实现。","next":["review","implement","spec","split"]},"review":{"title":"整合复审","methods":["feature","orchestrate","thermos"],"entry":"同一整合候选、规格、场景、差异、证据和所需独立评审者","output":"要求覆盖、代码缺陷两项结论及对应依据、未验证项","condition":"自评不能替代独立评审。缺证回验证，规格冲突回规格，依赖错误回拆分，代码错误回实现。","next":["deliver","verify","spec","split","implement"]},"deliver":{"title":"交付本地候选","methods":["feature","technical-writing"],"entry":"当前候选、要求覆盖和实际复审结果","output":"可用产物、关键证据、风险、未完成项、待答事项与接手方式","condition":"有缺口据实说明。按需复盘、交接，提交或开 PR 另核目标和授权。","next":["review","verify","implement","split","spec"]}}},{"id":"architecture","title":"改进架构并保持行为","start":"assess","summary":"比较架构方案，获准重构后核对行为","stages":{"assess":{"title":"调查现状与影响面","methods":["how","why","blast-radius"],"entry":"目标问题、现有实现与受影响的调用方","output":"实际调用链、职责归属、原约束、影响范围和改进机会","condition":"只需评估就交付机会与依据，继续设计时明确需保留的行为。","next":["design"]},"design":{"title":"比较结构设计","methods":["architect","arena"],"entry":"已核对的现状、使用方式、约束和目标","output":"至少两种结构不同的候选、接口草图、调用者负担和取舍","condition":"独立作者与交叉评审缺失时保留缺口。只做设计就交付候选，前提不成立回调查。","next":["boundary","assess"]},"boundary":{"title":"核对变更边界","methods":["architect","refactoring"],"entry":"推荐方案、现有授权、必须保持的行为","output":"接口与职责边界、决定来源、可复测的行为基线和允许的修改范围","condition":"长期边界变更须有明确授权。发现约束冲突回设计，未获实施授权就停止。","next":["refactor","design"]},"refactor":{"title":"按边界重构","methods":["refactoring","architect"],"entry":"获准的实施范围、行为基线与独立执行者","output":"重构候选、调用方迁移清单和偏离草图的原因","condition":"逐步对照行为。重复同形偏离要重新调查，约束失效回设计。","next":["compare","design","assess"]},"compare":{"title":"对照行为与可读性","methods":["refactoring"],"entry":"原始行为基线、最终候选和实际使用场景","output":"等价性证据、行为差异、读者负担变化和剩余风险","condition":"由协调者复核实际产物。行为漂移回重构，约束失效回设计，仅通过静态检查不足以证明等价。","next":["refactor","design"]}}},{"id":"performance","title":"诊断与优化性能","start":"baseline","summary":"定位瓶颈，按同一指标复测收益和代价","stages":{"baseline":{"title":"建立测量基线","methods":["perf-issue","benchmark-checklist"],"entry":"用户关心的指标、真实使用场景与代表性负载","output":"固定的测量方法、正确性门槛、环境、噪声和基线记录","condition":"能复现目标负载再归因，缺少可比基线就报告缺口。","next":["attribute"]},"attribute":{"title":"分段归因","methods":["perf-issue","how","trace-forensics"],"entry":"基线轨迹、分段观测和实际工作量","output":"瓶颈位置、证据、备选解释及最小对照实验","condition":"只需诊断就交付归因。测量失真回基线，优化前核对范围与资源。","next":["experiment","baseline"]},"experiment":{"title":"实施对照实验","methods":["perf-issue","hillclimb"],"entry":"明确假设、获准的改动范围、预算及停止条件","output":"隔离候选、单项变化、预期收益、成本和回归风险","condition":"由独立执行者实施并另行审查。持续优化先约定尝试下限或方向覆盖，每次改动后复测。","next":["retest","attribute","baseline"]},"retest":{"title":"同题复测","methods":["benchmark-checklist","perf-issue","hillclimb"],"entry":"候选、原负载和固定测量契约","output":"同题基线与候选数据、正确性、误差、端到端差异和证据位置","condition":"不可比回基线。调用数不能代替时延。继续实验须在预算和停止规则内。","next":["report","baseline","experiment","attribute"]},"report":{"title":"说明优化结果","methods":["perf-issue","hillclimb","technical-writing"],"entry":"实际测量、目标、尝试覆盖和停止原因","output":"可支持的收益、代价、不确定性、未达项和后续方向","condition":"收益不确定保留原判断，预算耗尽按部分结果交付。发现不可比回基线。","next":["baseline"]}}},{"id":"writing","title":"与作者共创文章","start":"fragments","summary":"共创文章，素材采集、逐段成文或逐节点叙事任选，作者确认后再写入选定内容","stages":{"fragments":{"title":"采集写作素材","methods":["writing-fragments"],"entry":"主题、作者原话或零散片段","output":"保留原意与语气的素材集、待补线索","condition":"只收集素材就停，不预排文章。按作者意图选逐段或逐节点共创。","next":["shape","beats"]},"shape":{"title":"逐段成文","methods":["writing-shape"],"entry":"已有素材、读者已知概念和当前稿件（如有）","output":"开头候选、逐段确认的稿件和待选段落","condition":"逐段核对作者确认来源，未确认先停在候选。缺例子回素材，想比较叙事方向可改按节点推进。","next":["fragments","beats"]},"beats":{"title":"逐节点推进叙事","methods":["writing-beats"],"entry":"已有素材、读者已知概念和当前叙事位置","output":"可选节点、各自引入的概念和已选路径","condition":"逐节点核对作者确认来源，只写选中的节点。概念缺铺垫先补，缺素材回采集，需要细化段落转逐段成文。","next":["fragments","shape"]}}},{"id":"pr","title":"PR 交付与维护","start":"scope","summary":"从本地候选准备 PR，或从已有 PR 跟进评审与 CI，按委托终点停下","stages":{"scope":{"title":"核对交付目标","methods":["opening-a-pr","babysit","autopilot-full","autopilot-stack"],"entry":"仓库、分支、候选或已有 PR，用户要求的终点和预算","output":"目标身份、head/base、依赖关系、待办范围和每项授权状态","condition":"已有 PR 直接观察。多项独立处理，存在依赖按链逐项核对。目标或权限不清先停相关动作。","next":["prepare","observe"]},"prepare":{"title":"准备候选与正文","methods":["opening-a-pr"],"entry":"已核对的差异、验证记录和目标分支","output":"标题、正文、风险和未验项，获准创建后附读回的 PR 身份","condition":"只要草稿到此交付。提交、推送和创建分别核对授权。结果未知先核对，不重发。","next":["scope","observe"]},"observe":{"title":"核对评审与检查","methods":["get-pr-comments","babysit"],"entry":"已确认的 PR、当前提交、检查、评审及完整讨论串","output":"按提交归属的阻塞、过期反馈、远端状态和下一步","condition":"只读到此停止。未知结果先对账，不能重复执行。无新证据或超预算就报告。变更、回复、重跑和合并分别核对授权。","next":["scope","repair","verify","ship"]},"repair":{"title":"处理确认的问题","methods":["fix-ci","fix-merge-conflicts","bug-fix"],"entry":"仍有效的反馈、失败日志或冲突双方版本及修改权限","output":"保留双方意图的最小修订、对应反馈和复验范围","condition":"区分基础设施和代码问题。目标漂移回观察，未解决冲突不推送。","next":["observe","verify"]},"verify":{"title":"复核当前提交","methods":["babysit","thermos"],"entry":"同一候选、回归结果和独立评审证据","output":"本地与远端分别核验的结果、缺口与阻塞","condition":"失败回修订。获准更新后重读最新检查，不能沿用旧提交的绿色结果。到可合并即止的委托不合并。","next":["repair","observe"]},"ship":{"title":"按依赖交付","methods":["shipping","autopilot-stack"],"entry":"最新检查、有效独立评审、可交付前缀和明确的逐项合并授权","output":"已合并项、读回证据、需要重新核对的下游和未决项","condition":"到首个缺口停止，排队不算合并。远端结果未知只对账。下游变基或改目标另核授权并重新观察。","next":["observe","scope"]}}},{"id":"verification","title":"专项验证","start":"baseline","summary":"建立或维护项目检查、形式模型、状态图和视觉对照，区分产品缺陷与检查失效","stages":{"baseline":{"title":"定义可验证的主张","methods":["sharpen","statechart","visual-parity","docs-audit"],"entry":"用户场景、候选版本、基准、环境与不可接受行为","output":"验收判据、正反例、对照条件和所需工具","condition":"已有检查直接运行。需要新建、维护或校准时先准备。工具不可用报告缺口。","next":["prepare","run"]},"prepare":{"title":"建立或校准检查","methods":["create-verification-skill","maintain-verification-skill","create-formal-verification-skill","maintain-formal-verification-skill"],"entry":"目标场景、已有验证资产、模型假设与允许写入范围","output":"检查候选、实现映射、能检出预置错误的反例与覆盖范围","condition":"隔离变异。没有反例或模型假设不成立时回基准。维护检查不自动修改产品或安装工具。","next":["baseline","run"]},"run":{"title":"固定条件运行","methods":["statechart","visual-parity","eval","docs-audit","show-me-your-work"],"entry":"指定候选、固定输入、可运行工具、必要的独立执行者和对照组","output":"实际命令、模型轨迹、截图差异或盲评记录，附失败输入和环境","condition":"条件不可比回基准。反常结果先诊断，缺工具记未验证，不能按通过处理。","next":["diagnose","baseline","report"]},"diagnose":{"title":"区分检查和产品问题","methods":["investigation","maintain-verification-skill","maintain-formal-verification-skill"],"entry":"失败记录、正反例和基准版本","output":"检查漂移、产品回归、环境差异或证据不足的依据与复验办法","condition":"检查漂移回校准，环境差异回基准。产品回归保留反例交付，另有修复委托才修复。","next":["baseline","prepare","run","report"]},"report":{"title":"按主张交付结论","methods":["technical-writing","show-me-your-work"],"entry":"同一候选的证据、适用条件与已知反例","output":"逐项结论、可复验证据、未覆盖范围和残余风险","condition":"反例未解不宣称通过。像素相同不证明功能正确，模型结论限于已验证的假设。","next":["baseline","run","diagnose"]}}},{"id":"autonomous","title":"长期自主执行","start":"contract","summary":"在明确范围、预算与停止条件内逐轮推进，按实测结果停止或交接","stages":{"contract":{"title":"约定终点和预算","methods":["autonomous-run","planning"],"entry":"任务、限制、可观测成功条件与最长时间或轮次","output":"成功、停滞、失败和到期判据，权限范围及交接要求","condition":"缺少终点或预算先明确。只设计循环用 loop-design，不启动持续任务。","next":["readiness"]},"readiness":{"title":"核实执行条件","methods":["autonomous-run","orchestrate"],"entry":"可用时间、隔离环境、执行者、验证者与唤醒能力","output":"可运行范围、已验证的唤醒登记或仅前台执行说明","condition":"离线继续需真实登记和可读回的下次唤醒。未获授权不注册，缺条件交接。恢复先核对同一任务、暂停和未决动作。","next":["contract","execute","checkpoint"]},"execute":{"title":"推进一个单元","methods":["autonomous-run","orchestrate","local-worker"],"entry":"仍在预算内、前置满足的单元和当前授权","output":"本轮候选、消耗、实际操作和观察记录","condition":"先处理停止和范围限制。不得自动扩大权限或重试结果未知的写入。阻塞时记录原因。","next":["verify","checkpoint"]},"verify":{"title":"核对本轮进展","methods":["autonomous-run","tdd","show-me-your-work"],"entry":"当前候选、原判据和上一轮基线","output":"可复查的增量、失败或停滞信号和剩余预算","condition":"每轮都记录判据和证据，不能靠轮次数或执行者自报宣布完成。","next":["checkpoint"]},"checkpoint":{"title":"停止、交接或继续","methods":["autonomous-run","session-pickup"],"entry":"本轮结果、停止信号、预算、未决授权与唤醒状态","output":"已验证结果、未完项、停止原因和恢复所需的上下文","condition":"成功、停止、停滞、预算耗尽或遇到授权缺口时停止相关工作。只有实测仍可推进且有预算才继续，环境变化先重查。","next":["readiness","execute"]}}}],"study":{"initial":{"dev47":{"calls":33,"seconds":166.4},"dev48":{"calls":24,"seconds":185.7}},"trials":{"A1":{"calls":22,"answer":110.728,"after":17.744,"wall":128.518},"A2":{"calls":23,"answer":143.58,"after":14.558,"wall":158.198},"A3":{"calls":23,"answer":131.794,"after":8.279,"wall":140.15},"B1":{"calls":17,"answer":93.4,"after":26.083,"wall":119.537},"B2":{"calls":18,"answer":105.42,"after":24.674,"wall":130.661},"B3":{"calls":17,"answer":97.604,"after":13.727,"wall":111.382}}}}</script>
+<script>'use strict';
+const en=document.documentElement.lang==='en';
+const t=(zh,english)=>en?english:zh;
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+const copy=`<button class="copy" aria-label="${t('复制','Copy')}" title="${t('复制','Copy')}">${icon('copy')}</button>`;
+const snippet=s=>`<div class="snippet"><code>${escapeHTML(s)}</code>${copy}</div>`;
+document.querySelectorAll('[data-code]').forEach(el=>el.innerHTML=snippet(el.dataset.code));
+$('manual')?.insertAdjacentHTML('beforeend',copy);
+let timeout;
+document.addEventListener('click',async e=>{
+  const button=e.target.closest('.copy');
+  if(!button) return;
+  const content=button.previousElementSibling;
+  let ok=false;
+  try {await navigator.clipboard.writeText(content.textContent);ok=true;}
+  catch {
+    content.hidden=false;
+    const range=document.createRange(), selection=getSelection();
+    range.selectNodeContents(content);
+    selection.removeAllRanges();selection.addRange(range);
+    ok=document.execCommand('copy');
+    if(ok){selection.removeAllRanges();if(content.id==='jsonData')content.hidden=true;}
+  }
+  $('toast').textContent=ok?t('已复制','Copied'):t('已选中文本，请手动复制','Selected. Copy the text manually.');
+  $('toast').hidden=false;
+  clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,1800);
+});
+
+const release=!!$('filePicker');
+const toggle=$('toggle');
+function menu(open){
+  toggle.setAttribute('aria-expanded',String(open));
+  $('nav').classList.toggle('shown',open);
+}
+toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){menu(false);toggle.focus()}
+});
+document.addEventListener('click',e=>{if(!toggle.contains(e.target))menu(false)});
+function navState(){
+  const key=location.hash.split('/')[0];
+  const alias={'#install':'install','#upgrade':'upgrade','#versions':'history'};
+  if(!release&&alias[key]){location.replace(t('releases.html','releases.en.html')+'#'+alias[key]);return}
+  if(key==='#upgrade'&&release)$('upgrade').open=true;
+  const active=release?4:Math.max(0,['','#workflows','#examples','#skills'].indexOf(key));
+  document.querySelectorAll('#nav a').forEach((link,i)=>{
+    link.classList.toggle('active',i===active);
+    if(i===active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  });
+  const lang=document.querySelector('.locale');
+  const supported=release?['#install','#upgrade','#changes','#history']:['#demo','#comparison','#workflows','#skills','#examples'];
+  lang.hash=supported.includes(key)?key:'';
+}
+navState();
+window.addEventListener('hashchange',navState);
+if(!release){
+  const tabs=[...document.querySelectorAll('.demo-tabs button')],panels=[...document.querySelectorAll('.frame')];
+  let current=0;
+  function showStep(i){
+    current=i;
+    panels.forEach((p,j)=>{p.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))});
+    $('position').textContent='Codex / 0'+(i+1);
+    $('next').textContent=i===panels.length-1?t('重新演示','Replay')+' ↺':t('下一步','Next step')+' →';
+  }
+  tabs.forEach((tab,i)=>tab.onclick=()=>showStep(i));
+  $('next').onclick=()=>showStep((current+1)%panels.length);
+}else{
+  const picker=$('filePicker'),output=$('result'),choose=$('choose');
+  const mismatch=t('校验不符，请停止安装并重新下载。','Mismatch. Stop installation and download again.');
+  choose.onclick=()=>{picker.value='';output.textContent='';picker.click()};
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    if(!file)return;
+    choose.disabled=true;
+    output.className='';
+    output.textContent=t('正在校验…','Checking…');
+    try{
+      let matches=false;
+      if(file.size===Number(picker.dataset.size)){
+        const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+        const hash=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+        matches=hash===$('digest').textContent;
+      }
+      output.className=matches?'ok':'error';
+      output.textContent=file.name+' · '+(matches?t('校验一致','Checksum matches'):mismatch);
+    }catch{
+      output.className='error';
+      output.textContent=t('浏览器无法校验，请使用下方命令。','Verification unavailable. Use the command below.');
+    }finally{choose.disabled=false}
+  };
+}
+</script>
+<script>const {groups,routes,study}=JSON.parse(document.getElementById('catalog').textContent);
+const starts=[
+  ['compass','先问用什么方法','只问方法，等你选定再开始。','$pstack skills “登录偶尔超时，只有日志，怎么查？”'],
+  ['box','单独用一个方法','点名方法，只分析现有登录日志。','$pstack use trace-forensics 分析 a.log 和 b.log，给出时间线'],
+  ['flow','委托一项完整任务','授权本地修复，要求复测，禁止发布。','$pstack 修复登录偶尔超时的问题，在本地复测，不发布']
+];
+$('starts').innerHTML=starts.map(([i,title,desc,cmd])=>`<article>${icon(i)}<h3>${title}</h3><p>${desc}</p>${snippet(cmd)}</article>`).join('');
+const {initial,trials}=study;
+const metrics=[['calls','工具调用','次'],['answer','到最终答复','秒'],['after','完成后等退出','秒'],['wall','进程总时长','秒']];
+const show=(n,key)=>key==='calls'?String(n):n.toFixed(1);
+function median(prefix){
+  const rows=[1,2,3].map(i=>trials[prefix+i]);
+  return Object.fromEntries(metrics.map(([key])=>[key,rows.map(r=>r[key]).sort((a,b)=>a-b)[1]]));
+}
+const a=median('A'),b=median('B');
+function drawTrial(retest){
+  const [older,newer]=retest?['dev48','dev49']:['dev47','dev48'];
+  const pair=retest?[a,b]:[initial.dev47,initial.dev48];
+  const fields=retest?metrics.slice(1,3):[metrics[0],['seconds','两轮总时长','秒']];
+  const charts=fields.map(([key,label,unit])=>{
+    const vals=pair.map(row=>row[key]);
+    const bars=vals.map((n,i)=>`<div class="barLine"><span>${i?newer:older}</span><div><i style="width:${n/Math.max(...vals)*100}%"></i></div><strong>${show(n,key)} ${unit}</strong></div>`).join('');
+    return `<div class="pair"><b>${label}</b>${bars}</div>`;
+  }).join('');
+  $('caseChart').innerHTML=`<h2>${retest?'答复早了，退出却等得更久':'少调 9 次工具，却慢了 19.3 秒'}</h2>${charts}<p>${retest?'另一组实验，每版测三次。图中显示中位数。':'每版只测一次，无法判断多出的时间花在哪。'}</p>`;
+  document.querySelectorAll('[data-trial]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.trial)===Number(retest)));
+}
+drawTrial(false);
+document.querySelectorAll('[data-trial]').forEach(el=>el.onclick=()=>drawTrial(el.dataset.trial==='1'));
+$('summaryTable').innerHTML=`<table><caption>复测结果 · 每版三次的中位数</caption><thead><tr><th>指标</th><th>dev48</th><th>dev49</th></tr></thead><tbody>${metrics.map(([key,label,unit])=>`<tr><th scope="row">${label}</th><td>${show(a[key],key)} ${unit}</td><td>${show(b[key],key)} ${unit}</td></tr>`).join('')}</tbody></table>`;
+$('sampleTable').innerHTML=`<table><caption>复测样本 · 时间单位为秒</caption><thead><tr><th>版本</th><th>组</th><th>调用</th><th>答复</th><th>等退出</th><th>总计</th></tr></thead><tbody id="trialRows">${Object.entries(trials).map(([id,row])=>`<tr><td>${id.startsWith('A')?'dev48':'dev49'}</td><td>${id}</td>${metrics.map(([key])=>`<td>${show(row[key],key)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('jsonData').textContent=JSON.stringify({unit:'seconds except calls',versions:{A:'dev48',B:'dev49'},...study},null,2);
+const examples=[
+  ['调查','给待办排优先级，列出依据和未知项。','先分诊这些反馈，列出最影响使用的三项和依据，不修改代码。'],
+  ['故障','从复现到回归，失败时回到根因。','复现并修复重复提交，用同一组输入回归，不发布。'],
+  ['功能','从需求、规格或现有工单开始。','给任务列表增加标签筛选，保留原排序，完成本地实现和测试。'],
+  ['架构','比较改法，明确哪些行为需要保留。','比较两种拆分订单模块的方法，说明迁移成本，先不改代码。'],
+  ['性能','定位瓶颈，用同一任务复测。','拆分启动、查询和渲染耗时，用同一批数据比较优化前后的结果。'],
+  ['共创','从素材、段落或叙事节点开始。','和我逐段共创一篇项目复盘，每段经我确认再定稿。'],
+  ['PR 维护','跟进检查，定位失败原因。','workflow pr 跟进当前 PR 的 CI，最多两轮，只读不回复。'],
+  ['专项验证','和基准对照，报告差异。','workflow verification 核对当前界面与基准截图，报告像素差异。'],
+  ['自主执行','限定轮次、范围和停止条件。','workflow autonomous 最多三轮排查重复扣款，只读日志，查明即停。']
+];
+const commands=[
+  ['口语咨询','只问工作流，不启动任务。','用 pstack 接口 p99 变慢了，该走哪个流程？只给建议。'],
+  ['浏览能力','按预期结果找方法。','$pstack 浏览能力'],
+  ['查进度','只读查询，保留暂停和待答项。','$pstack 现在到哪了？'],
+  ['暂停','停止新增工作，并检查还有哪些工作在运行。','暂停'],
+  ['暂停时插问','引号内只放需要咨询的问题。','$pstack skills “我刚接手旧项目，如何理解系统边界？”'],
+  ['先交已有结果','记录剩余要求，已有工作另行核对。','先收尾'],
+  ['按主题找回','同一项目中找回近七天更新的未完成任务，再单独发送选中项的接手命令。','$pstack 找回 重复下单'],
+  ['在新会话接手','部分交付后，将占位符换成原回执中的任务 ID。接手本身不恢复执行。','$pstack 接手 <runId>'],
+  ['明确继续','暂停后沿用原轮次。部分交付仍有待办时，继续会开启下一轮。','继续'],
+  ['带上交接稿','交接稿只传递信息，不转移协调权。','继续，最后给我交接稿。']
+];
+$('samples').innerHTML=commands.map(([title,p,cmd])=>`<article><h3>${title}</h3><p>${p}</p>${snippet(cmd)}</article>`).join('');
+const number=n=>String(n+1).padStart(2,'0');
+$('routeList').innerHTML=routes.map((r,i)=>`<a href="#workflows/${r.id}"><em>${number(i)}</em><strong>${examples[i][0]}</strong><span>${examples[i][1]}</span><b>↗</b></a>`).join('');
+function showRoute(id){
+  const r=routes.find(item=>item.id===id)||routes[0];
+  const i=routes.indexOf(r);
+  $('routeNav').innerHTML=routes.map((item,k)=>`<a href="#workflows/${item.id}" class="${k===i?'active':''}">${examples[k][0]} <small>${Object.keys(item.stages).length} 阶段</small></a>`).join('');
+  $('routeBody').innerHTML=`<h2>${r.title}</h2>${snippet('$pstack '+examples[i][2])}`+
+    Object.entries(r.stages).map(([key,s],j)=>`<details ${key===r.start?'open':''}><summary><em>${number(j)}</em>${s.title}</summary>
+    <dl><dt>已有材料</dt><dd>${s.entry}</dd><dt>交付结果</dt><dd>${s.output}</dd><dt>判断条件</dt><dd>${s.condition}</dd>
+    <dt>相关能力</dt><dd>${s.methods.map(m=>`<a href="#skills/${m}">${m}</a>`).join(' · ')}</dd>
+    <dt>下一步</dt><dd>${s.next.map(k=>r.stages[k].title).join('、')||'按目标核对结果与未完成项'}</dd></dl></details>`).join('');
+}
+let group=-1;
+function list(exact=''){
+  const q=$('query').value.trim().toLowerCase();
+  let count=0;
+  $('groupNav').innerHTML=['全部能力',...groups.map(g=>g.title)].map((name,i)=>`<button class="${i-1===group?'active':''}" data-group="${i-1}">${name} <small>${i?groups[i-1].methods.length:groups.flatMap(g=>g.methods).length}</small></button>`).join('');
+  $('results').innerHTML=groups.map(({title,methods,display},i)=>{
+    if(group>=0&&group!==i)return '';
+    const hits=methods.filter(m=>exact?m.id===exact:[title,...Object.values(m)].join(' ').toLowerCase().includes(q));
+    if(!hits.length)return '';
+    count+=hits.length;
+    return `<h3>${title} <small>${display}</small></h3>`+hits.map(m=>`<details ${exact?'open':''}><summary><code>${m.id}</code> ${escapeHTML(m.use)}</summary>
+      <dl><dt>交付结果</dt><dd>${escapeHTML(m.output)}</dd><dt>使用条件</dt><dd>${escapeHTML(m.limit)}</dd></dl>
+      ${snippet('$pstack '+m.id+' 怎么用？')}<a class="methodHelp" href="#examples">查看使用示例 →</a></details>`).join('');
+  }).join('')||'<p>没有匹配的能力，试试其他关键词或分组。</p><button class="button plain" id="clear">查看全部能力</button>';
+  $('count').textContent=count+' 项';
+  if($('clear'))$('clear').onclick=reset;
+}
+function reset(){group=-1;$('query').value='';clearDeepLink();list()}
+function clearDeepLink(){if(location.hash.includes('/'))history.replaceState(null,'','#skills')}
+$('query').oninput=()=>{clearDeepLink();list()};
+$('groupNav').onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(group===-1&&location.hash.includes('/'))$('query').value='';
+  group=+btn.dataset.group;clearDeepLink();list();
+  if(innerWidth>800)window.scrollTo(0,0);
+  else $('groupNav').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
+};
+
+function render(){
+  const [name,id]=location.hash.slice(1).split('/');
+  const page=['skills','workflows','examples'].includes(name)?name:'home';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==page);
+  if(page==='skills'){group=-1;$('query').value=id||'';list(id);$('groupNav').scrollLeft=0}
+  if(page==='workflows'){
+    showRoute(id);
+    $('routeNav').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  document.title='pstack · '+(page==='home'?'让 Codex 接着上次的任务做':$(page).querySelector('h1').textContent);
+  if(name==='receipt')$('receipt').open=true;
+  if(page==='home'&&['study','situations','comparison','receipt','demo','main'].includes(name))$(name).scrollIntoView();
+  else window.scrollTo(0,0);
+}
+history.scrollRestoration='manual';
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body></html>
