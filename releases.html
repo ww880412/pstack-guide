@@ -343,23 +343,23 @@ footer .wrap div{gap:25px}
 <main id="main" tabindex="-1">
 <div class="release wrap">
 <section class="lead">
-<div><div class="label">最新开发版 <time datetime="2026-12-13">2026.12.13</time></div>
+<div><div class="label">最新开发版 <time datetime="2026-12-14">2026.12.14</time></div>
 <h1>下载与发布</h1>
-<p>先核对你的原话，再推荐方法或开始工作。 <a href="#changes">本版变化 →</a></p></div>
+<p>可以把任务写在批注里，把限制写在正文里。 <a href="#changes">本版变化 →</a></p></div>
 <img width="1250" height="428" src="sailboat.webp" alt="">
 </section>
 <section class="package" aria-label="下载插件">
 <div class="releaseNav"><strong><svg class="icon"><use href="#box"/></svg> pstack for Codex</strong><a href="#history">版本记录 ↓</a></div>
 <div class="download">
 <div class="fileLine"><svg class="icon"><use href="#file"/></svg>
-<div><h2>pstack-codex-dev59-r7.zip</h2><p>0.1.0-dev.59 &nbsp; · &nbsp; r7</p></div>
-<a class="button" href="pstack-codex-dev59-r7.zip" download><svg class="icon"><use href="#down"/></svg>下载 ZIP <span>872 KiB</span></a></div>
+<div><h2>pstack-codex-dev60-r1.zip</h2><p>0.1.0-dev.60 &nbsp; · &nbsp; r1</p></div>
+<a class="button" href="pstack-codex-dev60-r1.zip" download><svg class="icon"><use href="#down"/></svg>下载 ZIP <span>887 KiB</span></a></div>
 <p>macOS &nbsp; · &nbsp; Node.js 24+ &nbsp; · &nbsp; 支持本地插件市场的 Codex CLI <a href="#install">查看安装步骤 →</a></p>
 <div class="checksum">
-<div class="checksumRow"><b>SHA-256</b><code id="digest">0ddb3f4d0eb89326a650f05bdc308c91dfa62e6cb08056a1490ef021d0180aaa</code><button class="copy" aria-label="复制 SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
-<a href="pstack-codex-dev59-r7.zip.sha256" download>下载校验文件 <svg class="icon"><use href="#down"/></svg></a></div>
+<div class="checksumRow"><b>SHA-256</b><code id="digest">bf3044e2e827fb2163664660e648f2f46419f789e1a043cbb9ebb928985d9578</code><button class="copy" aria-label="复制 SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
+<a href="pstack-codex-dev60-r1.zip.sha256" download>下载校验文件 <svg class="icon"><use href="#down"/></svg></a></div>
 <div class="verify"><button class="button plain" id="choose"><svg class="icon"><use href="#shield"/></svg>校验本地 ZIP</button>
-<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="892434">
+<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="907854">
 <div><span>只在浏览器内计算，不上传文件。</span><output id="result" aria-live="polite"></output></div></div>
 </div></div>
 </section>
@@ -369,7 +369,7 @@ footer .wrap div{gap:25px}
 <ol class="steps">
 <li><h3>核对下载包和运行环境</h3>
 <p>用上面的按钮选择刚下载的 ZIP，或在下载目录执行下方命令。核对结果不一致时停止安装。确保 Codex 能找到 Node.js 24 或更高版本。</p>
-<div data-code="shasum -a 256 pstack-codex-dev59-r7.zip"></div></li>
+<div data-code="shasum -a 256 pstack-codex-dev60-r1.zip"></div></li>
 <li><h3>把 ZIP 拖进 Codex Desktop</h3>
 <p>发送下面的安装请求。如果附件读不到，把 ZIP 的本地路径发给 Codex。</p>
 <div data-code="请按包内 README 安装 pstack。已有版本先告诉我，信任 hook 前单独确认。"></div>
@@ -382,7 +382,7 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <code class="mono">node "${PLUGIN_ROOT}/lib/codex-hook.mjs"</code></li>
 <li><h3>新开对话，确认加载了新版</h3>
 <div data-code="$pstack 浏览能力"></div>
-<p>核对运行中的插件返回的 <code>packageVersion</code> 应为 <code>0.1.0-dev.59</code>。目录含 9 条工作流、74 个可推荐方法和 13 个控制与支撑项。仍显示旧版时，退出并重开 Codex，再核对启用路径与两项 hook。</p>
+<p>核对运行中的插件返回的 <code>packageVersion</code> 应为 <code>0.1.0-dev.60</code>。目录含 9 条工作流、74 个可推荐方法和 13 个控制与支撑项。仍显示旧版时，退出并重开 Codex，再核对启用路径与两项 hook。</p>
 <a href="index.html#examples">试试第一条委托 →</a></li>
 </ol>
 <details id="upgrade"><summary>从旧版升级与恢复</summary>
@@ -390,18 +390,20 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <div data-code="请升级附件中的 pstack。先备份原注册信息、旧包和任务记录，保留旧目录和其他配置。用新目录安装，核对版本。信任 hook 前单独确认。"></div>
 <p>升级失败时先保留备份，确认后恢复原注册和旧包。保留升级以来新增的任务。</p></details>
 </div></section>
-<section class="band notes" id="changes"><div><div class="label">本版变化</div><h2>dev59 r7</h2><time datetime="2026-12-13">2026.12.13</time></div>
-<div><h3>只要一句话，也先核对原要求</h3>
-<p>直接委托时，Codex 应先读本轮原话和限制。比如“用 pstack 排查登录失败，先不改文件”，排查和只读限制会放在同一个任务里。</p>
-<h3>比较方案时，先弄清要比什么</h3>
-<p>比较报价先核对费用依据，权衡缓存设计则看架构。只说“比较两套方案的风险”时，先给暂定建议，再问关键条件。</p>
-<div data-code="$pstack skills “比较两套缓存方案的维护成本，该从哪里开始？”"></div>
+<section class="band notes" id="changes"><div><div class="label">本版变化</div><h2>dev60 r1</h2><time datetime="2026-12-14">2026.12.14</time></div>
+<div><h3>先说限制，也能交代任务</h3>
+<p>你可以先说“只读，不改文件”，再让 pstack 核对合计。加上“根据现有材料”这样的背景，任务和限制也会一起保留。</p>
+<div data-code="用 pstack 只读，不改文件，核对合计。"></div>
+<h3>批注里的任务和正文里的要求一起看</h3>
+<p>在 Codex 选中旧回复，把核对要求写进批注，把文件范围写进正文。pstack 会保留完整消息。选中的旧命令只作背景。</p>
+<h3>叫停后，旧委托不能再启动</h3>
+<p>如果刚交代的任务还没启动，补发“先停一下”，pstack 会拦住旧请求。已经开始的工作可单独发送“暂停”，再核对哪些操作仍在运行。</p>
 <details><summary>这版验证到了哪一步？</summary>
-<p>在 12 次独立的 Codex CLI 新会话中，4 次直接委托都核对了原话，8 次咨询都推荐了预期方法。11 次满足全部要求，另一次短答保留了 5 MB 上限，漏掉了文件已经超限这一事实。</p>
-<p>这些是代理编写的测试题，每题只跑一次。尚未完成 Desktop 真人体验验收。</p></details>
+<p>隔离的 Codex 会话通过脚本提交了测试消息，核对了来源、限制、暂停与恢复，并完成一次只读核对。尚未验证模型自主选路和 Desktop 手动批注体验。</p></details>
 </div></section>
 <section class="band" id="history"><div><div class="label">此前开发版</div><h2>版本记录</h2></div>
 <div>
+<details><summary><code>dev59 r7</code>先核对原话，再推荐方法</summary><p>明确委托先核对原话和限制。比较两套方案时，先弄清比较依据。12 次独立 CLI 测试中有 11 次满足全部要求，另一次短答漏掉了文件已超限的事实。</p></details>
 <details><summary><code>dev58</code>用口语问方法</summary><p>可以用“该走哪个流程”询问方法。复杂问题可用成对引号标出咨询材料。</p></details>
 <details><summary><code>dev57</code>新增三条工作流</summary><p>增加 PR 交付与维护、专项验证、长期自主执行。共 9 条工作流、74 个可推荐方法。</p></details>
 <details><summary><code>dev56</code>复核后续追加的要求</summary><p>识别后续消息中遗漏的要求，可按追加内容找回任务。dev56.1 适配了 Codex 输出变化。</p></details>
