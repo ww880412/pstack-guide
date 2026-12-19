@@ -343,23 +343,23 @@ footer .wrap div{gap:25px}
 <main id="main" tabindex="-1">
 <div class="release wrap">
 <section class="lead">
-<div><div class="label">Development build <time datetime="2026-12-16">2026.12.16</time></div>
+<div><div class="label">Development build <time datetime="2026-12-19">2026.12.19</time></div>
 <h1>Downloads & releases</h1>
-<p>Give Chinese instructions as a list or name the subject first. After upgrading, check that your message reaches pstack. <a href="#changes">Release notes →</a></p></div>
+<p>Mention pstack and describe your goal in your own words. Codex uses the conversation to tell a question or a request for advice from a task. <a href="#changes">Release notes →</a></p></div>
 <img width="1250" height="428" src="sailboat.webp" alt="">
 </section>
 <section class="package" aria-label="Plugin download">
 <div class="releaseNav"><strong><svg class="icon"><use href="#box"/></svg> pstack for Codex</strong><a href="#history">Changelog ↓</a></div>
 <div class="download">
 <div class="fileLine"><svg class="icon"><use href="#file"/></svg>
-<div><h2>pstack-codex-dev62-r1.zip</h2><p>0.1.0-dev.62 &nbsp; · &nbsp; r1</p></div>
-<a class="button" href="pstack-codex-dev62-r1.zip" download><svg class="icon"><use href="#down"/></svg>Download ZIP <span>896 KiB</span></a></div>
+<div><h2>pstack-codex-dev63-r1.zip</h2><p>0.1.0-dev.63 &nbsp; · &nbsp; r1</p></div>
+<a class="button" href="pstack-codex-dev63-r1.zip" download><svg class="icon"><use href="#down"/></svg>Download ZIP <span>896 KiB</span></a></div>
 <p>macOS &nbsp; · &nbsp; Node.js 24+ &nbsp; · &nbsp; Codex CLI with local marketplace support <a href="#install">Installation steps →</a></p>
 <div class="checksum">
-<div class="checksumRow"><b>SHA-256</b><code id="digest">d4a4762ec914402e4ab364f2633c93b49bc054f60b7ffd0c356dec9ed685c192</code><button class="copy" aria-label="Copy SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
-<a href="pstack-codex-dev62-r1.zip.sha256" download>Download checksum <svg class="icon"><use href="#down"/></svg></a></div>
+<div class="checksumRow"><b>SHA-256</b><code id="digest">3983b2b6b1d8337939cfab864626a47bdd497c2734a2657ea733b03f22b83ae4</code><button class="copy" aria-label="Copy SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
+<a href="pstack-codex-dev63-r1.zip.sha256" download>Download checksum <svg class="icon"><use href="#down"/></svg></a></div>
 <div class="verify"><button class="button plain" id="choose"><svg class="icon"><use href="#shield"/></svg>Verify local ZIP</button>
-<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="917722">
+<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="917007">
 <div><span>Your file stays in your browser.</span><output id="result" aria-live="polite"></output></div></div>
 </div></div>
 </section>
@@ -369,7 +369,7 @@ footer .wrap div{gap:25px}
 <ol class="steps">
 <li><h3>Check the package and runtime</h3>
 <p>Choose your download above or run the command below in your downloads folder. Stop if the checksum differs. Make sure Codex can run Node.js 24 or newer.</p>
-<div data-code="shasum -a 256 pstack-codex-dev62-r1.zip"></div></li>
+<div data-code="shasum -a 256 pstack-codex-dev63-r1.zip"></div></li>
 <li><h3>Drag the ZIP into Codex Desktop</h3>
 <p>Send this request. If the attachment is unreadable, provide its local path.</p>
 <div data-code="Install pstack using the included README. Tell me if a copy exists. Ask separately before trusting hooks."></div>
@@ -382,8 +382,8 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <code class="mono">node "${PLUGIN_ROOT}/lib/codex-hook.mjs"</code></li>
 <li><h3>Verify that the new version receives messages</h3>
 <p>Run the installed check script from your project. For a default installation, use the command below.</p>
-<div data-code='node "$HOME/.codex/plugins/cache/pstack-local/pstack/0.1.0-dev.62/scripts/check-entry.mjs"'></div>
-<p>If you see <code>modified</code>, review the changes and confirm trust again. At <code>awaiting_probe</code>, start a new chat in the same project and send the full <code>probe</code> message. Check the echoed request and code. Both versions must match <code>0.1.0-dev.62</code>. This check starts no task.</p>
+<div data-code='node "$HOME/.codex/plugins/cache/pstack-local/pstack/0.1.0-dev.63/scripts/check-entry.mjs"'></div>
+<p>If you see <code>modified</code>, review the changes and confirm trust again. At <code>awaiting_probe</code>, start a new chat in the same project and send the full <code>probe</code> message. Check the echoed request and code. Both versions must match <code>0.1.0-dev.63</code>. This check starts no task.</p>
 <a href="index.en.html#examples">Try your first task →</a></li>
 </ol>
 <details id="upgrade"><summary>Upgrade and recovery</summary>
@@ -391,17 +391,18 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <div data-code="Upgrade pstack from this ZIP in a new directory. Back up registration, packages and task state first. Preserve old directories and other settings. Verify the version. Ask separately before trusting hooks."></div>
 <p>If the upgrade fails, keep your backup and confirm before restoring the previous registration and package. Preserve tasks created since the upgrade.</p></details>
 </div></section>
-<section class="band notes" id="changes"><div><div class="label">Release notes</div><h2>dev62 r1</h2><time datetime="2026-12-16">2026.12.16</time></div>
-<div><h3>Name the subject first or give a list</h3>
-<p>The Chinese entry now recognizes more ways to ask for help, including numbered lists and requests that name the material first. The original wording and limits stay together.</p>
-<div data-code="请用 pstack 对这份报告做一次复核，只列问题，先别改文件。"></div>
+<section class="band notes" id="changes"><div><div class="label">Release notes</div><h2>dev63 r1</h2><time datetime="2026-12-19">2026.12.19</time></div>
+<div><h3>Describe the task in your own words</h3>
+<p>Some Chinese requests were missed because of their wording. You can now describe the task before naming pstack or refer to earlier messages. Ask for guidance to get an explanation, or ask for a recommendation and choose before work starts.</p>
+<div data-code="结合上面的讨论，请用 pstack 整理验收标准，只在聊天里回答。"></div>
 <h3>No response after an upgrade?</h3>
 <p>Even an enabled plugin may need renewed trust after an update. Follow the steps above to check both hooks and confirm receipt with a fresh code. Avoid resending a command that already failed.</p>
 <details><summary>What was verified?</summary>
-<p>A fresh Codex session automatically delivered a self-check and four test requests. Each matched the original input. A local test service supplied model responses. Autonomous execution after a manual Desktop annotation remains untested.</p></details>
+<p>Tests with a live model in an isolated Codex environment covered 14 turns across 12 chats, including quotations, withdrawals, annotations and new requests after task completion. A script submitted the annotations.</p></details>
 </div></section>
 <section class="band" id="history"><div><div class="label">Earlier builds</div><h2>Changelog</h2></div>
 <div>
+<details><summary><code>dev62 r1</code>Chinese requests and upgrade checks</summary><p>Added support for Chinese task lists and a one-time code to verify message delivery after upgrades.</p></details>
 <details><summary><code>dev61 r1</code>Context and constraints</summary><p>Fixed missed requests combining context, tasks and constraints. A new request can follow a closed task in the same chat.</p></details>
 <details><summary><code>dev60 r1</code>Annotations and Chinese requests</summary><p>Limits can come before the task. The request and comments are preserved together, while selected text provides context. A withdrawn request cannot start new work.</p></details>
 <details><summary><code>dev59 r7</code>Check the request before choosing a method</summary><p>Direct assignments check the original request and limits. Comparisons start by clarifying what matters. Eleven of twelve independent CLI trials met all requirements. One short answer missed that a file was already over the limit.</p></details>
