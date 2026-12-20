@@ -345,21 +345,21 @@ footer .wrap div{gap:25px}
 <section class="lead">
 <div><div class="label">最新开发版 <time datetime="2026-12-20">2026.12.20</time></div>
 <h1>下载与发布</h1>
-<p>升级后可以接续原任务，按新版重新发送方法说明。MCP 连接时显示当前安装包的版本号。 <a href="#changes">本版变化 →</a></p></div>
+<p>旧聊天漏接了指令，或同一项目转交时丢了原话，pstack 现在可以核对记录后继续，无需重发。 <a href="#changes">本版变化 →</a></p></div>
 <img width="1250" height="428" src="sailboat.webp" alt="">
 </section>
 <section class="package" aria-label="下载插件">
 <div class="releaseNav"><strong><svg class="icon"><use href="#box"/></svg> pstack for Codex</strong><a href="#history">版本记录 ↓</a></div>
 <div class="download">
 <div class="fileLine"><svg class="icon"><use href="#file"/></svg>
-<div><h2>pstack-codex-dev64-r1.zip</h2><p>0.1.0-dev.64 &nbsp; · &nbsp; r1</p></div>
-<a class="button" href="pstack-codex-dev64-r1.zip" download><svg class="icon"><use href="#down"/></svg>下载 ZIP <span>900 KiB</span></a></div>
+<div><h2>pstack-codex-dev65-r1.zip</h2><p>0.1.0-dev.65 &nbsp; · &nbsp; r1</p></div>
+<a class="button" href="pstack-codex-dev65-r1.zip" download><svg class="icon"><use href="#down"/></svg>下载 ZIP <span>909 KiB</span></a></div>
 <p>macOS &nbsp; · &nbsp; Node.js 24+ &nbsp; · &nbsp; 支持本地插件市场的 Codex CLI <a href="#install">查看安装步骤 →</a></p>
 <div class="checksum">
-<div class="checksumRow"><b>SHA-256</b><code id="digest">f95f35a1e43b190c2ddab02c7c866ca123828764c3c2a7e2c09e07e642f217b4</code><button class="copy" aria-label="复制 SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
-<a href="pstack-codex-dev64-r1.zip.sha256" download>下载校验文件 <svg class="icon"><use href="#down"/></svg></a></div>
+<div class="checksumRow"><b>SHA-256</b><code id="digest">e305faa2cdb6b5c4d2101644b2ba627ccf8fb2ce81c56bd5acdf4fe37cb7164d</code><button class="copy" aria-label="复制 SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
+<a href="pstack-codex-dev65-r1.zip.sha256" download>下载校验文件 <svg class="icon"><use href="#down"/></svg></a></div>
 <div class="verify"><button class="button plain" id="choose"><svg class="icon"><use href="#shield"/></svg>校验本地 ZIP</button>
-<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="921595">
+<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="931321">
 <div><span>只在浏览器内计算，不上传文件。</span><output id="result" aria-live="polite"></output></div></div>
 </div></div>
 </section>
@@ -369,7 +369,7 @@ footer .wrap div{gap:25px}
 <ol class="steps">
 <li><h3>核对下载包和运行环境</h3>
 <p>用上面的按钮选择刚下载的 ZIP，或在下载目录执行下方命令。核对结果不一致时停止安装。确保 Codex 能找到 Node.js 24 或更高版本。</p>
-<div data-code="shasum -a 256 pstack-codex-dev64-r1.zip"></div></li>
+<div data-code="shasum -a 256 pstack-codex-dev65-r1.zip"></div></li>
 <li><h3>把 ZIP 拖进 Codex Desktop</h3>
 <p>发送下面的安装请求。如果附件读不到，把 ZIP 的本地路径发给 Codex。</p>
 <div data-code="请按包内 README 安装 pstack。已有版本先告诉我，信任 hook 前单独确认。"></div>
@@ -382,8 +382,8 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <code class="mono">node "${PLUGIN_ROOT}/lib/codex-hook.mjs"</code></li>
 <li><h3>验证新版能接收消息</h3>
 <p>在目标项目运行安装目录里的检查脚本。若安装在默认目录，可使用下方命令。</p>
-<div data-code='node "$HOME/.codex/plugins/cache/pstack-local/pstack/0.1.0-dev.64/scripts/check-entry.mjs"'></div>
-<p>若显示 <code>modified</code>，先核对变更并重新确认信任。看到 <code>awaiting_probe</code>，在同一项目新聊天中发送完整的 <code>probe</code> 消息。核对回传的原话、随机码和两端版本 <code>0.1.0-dev.64</code>。自检不会启动任务。</p>
+<div data-code='node "$HOME/.codex/plugins/cache/pstack-local/pstack/0.1.0-dev.65/scripts/check-entry.mjs"'></div>
+<p>若显示 <code>modified</code>，先核对变更并重新确认信任。看到 <code>awaiting_probe</code>，在同一项目新聊天中发送完整的 <code>probe</code> 消息。核对回传的原话、随机码和两端版本 <code>0.1.0-dev.65</code>。自检不会启动任务。</p>
 <a href="index.html#examples">试试第一条委托 →</a></li>
 </ol>
 <details id="upgrade"><summary>从旧版升级与恢复</summary>
@@ -391,18 +391,17 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <div data-code="请升级附件中的 pstack。先备份原注册信息、旧包和任务记录，保留旧目录和其他配置。用新目录安装，核对版本。信任 hook 前单独确认。"></div>
 <p>升级失败时先保留备份，确认后恢复原注册和旧包。保留升级以来新增的任务。</p></details>
 </div></section>
-<section class="band notes" id="changes"><div><div class="label">本版变化</div><h2>dev64 r1</h2><time datetime="2026-12-20">2026.12.20</time></div>
-<div><h3>升级后继续上次的投递</h3>
-<p>Task State SDK 从 0.6.0 升至 0.6.6。同一会话中，未确认的方法说明在版本不变时重试会沿用原记录。版本更新后会重新发送。即使旧回执晚到，也不会覆盖更新的投递进度。</p>
-<h3>连接时核对版本</h3>
-<p>修复了 MCP 连接时仍显示 dev62 的问题。版本号现在直接取自插件包。传输失败时，诊断日志保留错误类别，省略异常正文。</p>
-<h3>升级后没有响应怎么办？</h3>
-<p>插件已启用，仍可能因内容更新需要重新信任。按上面的安装步骤检查两项 hook，再用随机码确认本轮消息已送达。若已发送显式命令，无需反复重发。</p>
+<section class="band notes" id="changes"><div><div class="label">本版变化</div><h2>dev65 r1</h2><time datetime="2026-12-20">2026.12.20</time></div>
+<div><h3>旧聊天漏接了委托，不用重发</h3>
+<p>升级后，旧聊天可能仍连着旧版工具。如果只看到上一轮的指令，助手可以用新版安装包里的脚本核对本轮原话，再通过原连接继续。</p>
+<h3>转到同一项目的新聊天时保留原话</h3>
+<p>pstack 会核对来源聊天和目标聊天的转交记录。任务以用户原话为准，助手附加的说明只作背景。来源不清或委托已撤回时会停下。重试不会重复创建任务。</p>
 <details><summary>这版验证到了哪一步？</summary>
-<p>本地测试从 dev63 切换到 dev64 后，任务编号保持不变，新版方法说明获得新的投递编号。重试沿用新编号，迟到的旧回执没有改变新记录。</p></details>
+<p>在隔离的 Codex 会话中测试了旧连接和带模拟来源的新聊天。另用真实转交记录回放，核对重启和重复启动后任务编号一致。</p></details>
 </div></section>
 <section class="band" id="history"><div><div class="label">此前开发版</div><h2>版本记录</h2></div>
 <div>
+<details><summary><code>dev64 r1</code>升级后继续投递</summary><p>Task State SDK 升至 0.6.6。迟到的旧回执不会覆盖新版投递进度。MCP 连接时从插件包读取版本。</p></details>
 <details><summary><code>dev63 r1</code>用自己的话交代任务</summary><p>修复了部分中文委托因措辞不同而漏接的问题。你可以先说任务再点名，也可以让 pstack 结合前文处理。</p></details>
 <details><summary><code>dev62 r1</code>中文委托和升级自检</summary><p>支持先说对象、再列任务。升级后可用随机码检查消息是否送达。</p></details>
 <details><summary><code>dev61 r1</code>依据和限制</summary><p>修复了交代依据、任务和限制时的漏接。上一轮结束后，同一聊天可以接收新委托。</p></details>
