@@ -352,14 +352,14 @@ footer .wrap div{gap:25px}
 <div class="releaseNav"><strong><svg class="icon"><use href="#box"/></svg> pstack for Codex</strong><a href="#history">Changelog ↓</a></div>
 <div class="download">
 <div class="fileLine"><svg class="icon"><use href="#file"/></svg>
-<div><h2>pstack-codex-dev67-r1.zip</h2><p>0.1.0-dev.67 &nbsp; · &nbsp; r1</p></div>
-<a class="button" href="pstack-codex-dev67-r1.zip" download><svg class="icon"><use href="#down"/></svg>Download ZIP <span>943 KiB</span></a></div>
+<div><h2>pstack-codex-dev70-r2.zip</h2><p>0.1.0-dev.70 &nbsp; · &nbsp; r2</p></div>
+<a class="button" href="pstack-codex-dev70-r2.zip" download><svg class="icon"><use href="#down"/></svg>Download ZIP <span>960 KiB</span></a></div>
 <p>macOS &nbsp; · &nbsp; Node.js 24+ &nbsp; · &nbsp; Codex CLI with local marketplace support <a href="#install">Installation steps →</a></p>
 <div class="checksum">
-<div class="checksumRow"><b>SHA-256</b><code id="digest">d0d25ff02627829ce95da16d0b3c185abacd9d3652adbb3160c1791291069745</code><button class="copy" aria-label="Copy SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
-<a href="pstack-codex-dev67-r1.zip.sha256" download>Download checksum <svg class="icon"><use href="#down"/></svg></a></div>
+<div class="checksumRow"><b>SHA-256</b><code id="digest">892a7fb67cb5ed8e3bb3003401524e5cc6cb551d0da42bb8242ca9bec82d4fb7</code><button class="copy" aria-label="Copy SHA-256"><svg class="icon"><use href="#copy"/></svg></button>
+<a href="pstack-codex-dev70-r2.zip.sha256" download>Download checksum <svg class="icon"><use href="#down"/></svg></a></div>
 <div class="verify"><button class="button plain" id="choose"><svg class="icon"><use href="#shield"/></svg>Verify local ZIP</button>
-<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="965815">
+<input type="file" id="filePicker" accept=".zip,application/zip" hidden data-size="982774">
 <div><span>Your file stays in your browser.</span><output id="result" aria-live="polite"></output></div></div>
 </div></div>
 </section>
@@ -369,7 +369,7 @@ footer .wrap div{gap:25px}
 <ol class="steps">
 <li><h3>Check the package and runtime</h3>
 <p>Choose your download above or run the command below in your downloads folder. Stop if the checksum differs. Make sure Codex can run Node.js 24 or newer.</p>
-<div data-code="shasum -a 256 pstack-codex-dev67-r1.zip"></div></li>
+<div data-code="shasum -a 256 pstack-codex-dev70-r2.zip"></div></li>
 <li><h3>Drag the ZIP into Codex Desktop</h3>
 <p>Send this request. If the attachment is unreadable, provide its local path.</p>
 <div data-code="Install pstack using the included README. Tell me if a copy exists. Ask separately before trusting hooks."></div>
@@ -382,8 +382,8 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <code class="mono">node "${PLUGIN_ROOT}/lib/codex-hook.mjs"</code></li>
 <li><h3>Verify that the new version receives messages</h3>
 <p>Run the installed check script from your project. For a default installation, use the command below.</p>
-<div data-code='node "$HOME/.codex/plugins/cache/pstack-local/pstack/0.1.0-dev.67/scripts/check-entry.mjs"'></div>
-<p>If you see <code>modified</code>, review the changes and confirm trust again. At <code>awaiting_probe</code>, start a new chat in the same project and send the full <code>probe</code> message. Check the echoed request and code. Both versions must match <code>0.1.0-dev.67</code>. This check starts no task.</p>
+<div data-code='node "$HOME/.codex/plugins/cache/pstack-local/pstack/0.1.0-dev.70/scripts/check-entry.mjs"'></div>
+<p>If you see <code>modified</code>, review the changes and confirm trust again. At <code>awaiting_probe</code>, start a new chat in the same project and send the full <code>probe</code> message. Check the echoed request and code. Both versions must match <code>0.1.0-dev.70</code>. This check starts no task.</p>
 <a href="index.en.html#examples">Try your first task →</a></li>
 </ol>
 <details id="upgrade"><summary>Upgrade and recovery</summary>
@@ -391,14 +391,22 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <div data-code="Upgrade pstack from this ZIP in a new directory. Back up registration, packages and task state first. Preserve old directories and other settings. Verify the version. Ask separately before trusting hooks."></div>
 <p>If the upgrade fails, keep your backup and confirm before restoring the previous registration and package. Preserve tasks created since the upgrade.</p></details>
 </div></section>
-<section class="band notes" id="changes"><div><div class="label">Release notes</div><h2>dev67 r1</h2><time datetime="2026-12-26">2026.12.26</time></div>
-<div><h3>Read and write large tasks in smaller parts</h3>
-<p>Task State SDK 0.7.0 stores new tasks in SQLite. Each task reuses identical content. Summaries skip past delivery bodies. You can retrieve a delivery by round.</p>
-<p>Existing JSONL logs remain readable and writable. Installation does not migrate them. Back up first and stop older processes. For rollback use an isolated pre-upgrade backup and keep the new data.</p>
-<details><summary>What was verified?</summary><p>The same 100 tickets were updated over three rounds and summaries checked after restart. Separate Codex checks covered request capture and task recovery.</p></details>
+<section class="band notes" id="changes"><div><div class="label">Release notes</div><h2>dev70 r2</h2><time datetime="2026-12-26">2026.12.26</time></div>
+<div><h3>Get separate reviews from Claude and Codex</h3>
+<p>Codex remains the default. You can connect an authenticated Claude CLI and approve the roles and inputs for this run. Claude returns one new text artifact without running commands.</p>
+<details><summary>How do I enable Claude?</summary><p>Set <code>PSTACK_CLAUDE_MODEL</code> to an available versioned model such as <code>claude-opus-5-6</code> in the MCP server environment. Open a new session and use <code>$pstack setup</code> to check roles, destination and materials.</p></details>
+<h3>Follow your annotations and plugin choices</h3>
+<p>You can delegate the choice between two plugins. The assistant uses your message and comments to identify the request and treats selected passages as context.</p>
+<h3>Audit agent instructions and reverse the review order</h3>
+<p>Use <code>no-prose</code> to find instructions you could trim. With <code>eval</code>, review anonymous outputs independently in both orders.</p>
 </div></section>
 <section class="band" id="history"><div><div class="label">Earlier builds</div><h2>Changelog</h2></div>
 <div>
+<details><summary><code>dev67 r1</code>Read and write large tasks in smaller parts</summary><h3>Read and write large tasks in smaller parts</h3>
+<p>Task State SDK 0.7.0 stores new tasks in SQLite. Each task reuses identical content. Summaries skip past delivery bodies. You can retrieve a delivery by round.</p>
+<p>Existing JSONL logs remain readable and writable. Installation does not migrate them. Back up first and stop older processes. For rollback use an isolated pre-upgrade backup and keep the new data.</p>
+<details><summary>What was verified?</summary><p>The same 100 tickets were updated over three rounds and summaries checked after restart. Separate Codex checks covered request capture and task recovery.</p></details>
+</details>
 <details><summary><code>dev65 r1</code>Recover missed requests</summary><h3>Recover a missed request in an existing chat</h3>
 <p>An existing chat may still use the previous tools after an upgrade. If they return an earlier request, the assistant can check the current message with the installed recovery script and continue on the same connection.</p>
 <h3>Keep the original request across chats in the same project</h3>
@@ -413,7 +421,7 @@ codex plugin add pstack@pstack-local</pre></div></details></li>
 <details><summary><code>dev60 r1</code>Annotations and Chinese requests</summary><p>Limits can come before the task. The request and comments are preserved together, while selected text provides context. A withdrawn request cannot start new work.</p></details>
 <details><summary><code>dev59 r7</code>Check the request before choosing a method</summary><p>Direct assignments check the original request and limits. Comparisons start by clarifying what matters. Eleven of twelve independent CLI trials met all requirements. One short answer missed that a file was already over the limit.</p></details>
 <details><summary><code>dev58</code>Ask in everyday language</summary><p>Ask which workflow fits. Put longer questions inside paired quotes to keep them advisory.</p></details>
-<details><summary><code>dev57</code>Three new workflows</summary><p>PR maintenance, focused verification and bounded autonomous work bring the total to nine workflows and 74 methods.</p></details>
+<details><summary><code>dev57</code>Three new workflows</summary><p>PR maintenance, focused verification and bounded autonomous work bring the total to nine workflows and 75 methods.</p></details>
 <details><summary><code>dev56</code>Check follow-up requests</summary><p>Find work by a follow-up request and check for omissions. Build 56.1 handles a change in Codex output.</p></details>
 <details><summary><code>dev55</code>Find tasks by topic</summary><p>Find unfinished work in a new chat in the same project. Take over the selected task, then resume separately.</p></details>
 <details><summary><code>dev54</code>Natural Chinese requests</summary><p>Start common Chinese assignments with “用 pstack”.</p></details>
